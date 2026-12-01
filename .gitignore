@@ -1,0 +1,6 @@
+# Basura de macOS y Windows
+.DS_Store
+._*
+__MACOSX/
+Thumbs.db
+desktop.ini

@@ -1,0 +1,3 @@
+Pon aquí tus dos videos con estos nombres exactos:
+  video-inicial.mp4  -> el video principal de venta (el de "¿Te gustaría ganar de 4 hasta 40 millones...?")
+  quinti.mp4         -> el video vertical de Quinti en la sala de ventas

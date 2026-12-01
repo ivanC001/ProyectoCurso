@@ -37,7 +37,7 @@ ProyectoCurso/
 │       │   ├── casos/          Quinti, Nicolás, fotos del equipo
 │       │   ├── comprobantes/   las seis transferencias
 │       │   └── posters/        portadas de los dos vídeos de la página
-│       └── video/              aquí van los dos vídeos de la página (ver «Pendiente»)
+│       └── video/              video-inicial.mp4 (venta, 3:55) y quinti.mp4 (vertical, 0:11)
 └── _respaldo/
     └── growth-partner-web.zip  la página tal como llegó (idéntica a la de web/ antes de ordenar)
 ```
@@ -55,13 +55,7 @@ disco que subida a cualquier hosting (se sube el contenido de `web/` tal cual).
 
 ## Pendiente antes de publicar
 
-1. **Los dos vídeos de la página.** Ninguno de los vídeos del curso es uno de estos. Copiarlos en
-   `web/assets/video/` con estos nombres exactos:
-   - `video-inicial.mp4` — el vídeo de venta («¿Te gustaría ganar de 4 hasta 40 millones…?»), horizontal 16:9.
-   - `quinti.mp4` — Quinti en la sala de ventas, vertical 9:16.
-
-   Mientras falte `video-inicial.mp4`, la página se desbloquea sola para no dejar a nadie atascado.
-2. **El número de WhatsApp.** En `web/index.html`, al final, `var WHATSAPP = "57XXXXXXXXXX";`:
+1. **El número de WhatsApp.** En `web/index.html`, al final, `var WHATSAPP = "57XXXXXXXXXX";`:
    hasta cambiarlo, todos los botones «Escríbenos» llevan a un número que no existe.
-3. **La imagen al compartir el enlace** (`og:image`). Facebook y WhatsApp piden una dirección
+2. **La imagen al compartir el enlace** (`og:image`). Facebook y WhatsApp piden una dirección
    completa: cuando haya dominio, cambiarla a `https://<dominio>/assets/img/posters/poster-video-inicial.jpg`.

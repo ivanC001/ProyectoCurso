@@ -1,3 +1,7 @@
-Pon aquí tus dos videos con estos nombres exactos:
-  video-inicial.mp4  -> el video principal de venta (el de "¿Te gustaría ganar de 4 hasta 40 millones...?")
-  quinti.mp4         -> el video vertical de Quinti en la sala de ventas
+Los dos videos de la pagina de venta. La pagina los busca con estos nombres exactos:
+  video-inicial.mp4  -> el video de venta de Nicolas (3:55, horizontal 16:9).
+                        Llego como video-venta-nicolas.mp4.
+  quinti.mp4         -> Quinti en la sala de ventas (0:11, vertical 9:16).
+                        Llego como quinti-sala-de-ventas.mp4.
+Para cambiar uno, reemplaza el archivo con el mismo nombre. Mejor en H.264 + AAC:
+es lo que se reproduce en cualquier navegador y telefono.

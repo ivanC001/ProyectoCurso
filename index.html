@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Curso Growth Partner · Blockers</title>
+<meta name="description" content="Curso Growth Partner Inmobiliario de Blockers: 26 videos cortos en 7 módulos.">
+<link rel="icon" href="web/assets/img/marca/logo-blockers.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#14142B;--panel:#1B1B3A;--panel2:#24244A;--line:#2E2E55;--text:#F5F5F0;--muted:#A8A8C0;--lime:#D4E157;--teal:#2E9E9B}
+*{box-sizing:border-box}
+/* Sin esto, cualquier regla con display (como .fail{display:flex}) le gana al atributo hidden
+   y el aviso de error tapaba el video siempre. */
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.h{font-family:'Plus Jakarta Sans',Inter,sans-serif}
+a{color:inherit}
+button{font:inherit;color:inherit}
+
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.top{max-width:1280px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;min-width:0}
+.brand img{height:26px;width:auto;display:block}
+.brand span{font-weight:600;font-size:14px;color:var(--lime);white-space:nowrap}
+.ext{flex:0 0 auto;text-decoration:none;font-size:14px;font-weight:600;border:1px solid #4B4B7A;padding:8px 14px;border-radius:10px;white-space:nowrap}
+.ext:hover{border-color:var(--lime);color:var(--lime)}
+
+main{max-width:1280px;margin:0 auto;padding:24px 20px 56px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+.player{display:flex;flex-direction:column;gap:18px;min-width:0}
+.frame{position:relative;border-radius:18px;overflow:hidden;background:#000;border:1px solid var(--line)}
+video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.fail{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:#000;color:var(--muted);font-size:15px;line-height:1.5}
+.meta{display:flex;flex-direction:column;gap:8px}
+.kicker{font-size:12px;letter-spacing:2px;font-weight:700;color:var(--lime);text-transform:uppercase}
+h1{margin:0;font-size:clamp(22px,2.6vw,32px);line-height:1.15;font-weight:800;letter-spacing:-.5px}
+.nav{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 16px;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none}
+.btn:hover:not(:disabled){border-color:var(--lime)}
+.btn.primary{background:var(--lime);border-color:var(--lime);color:#1B1B3A}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn:focus-visible,.item:focus-visible,.ext:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+
+aside{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;position:sticky;top:16px;max-height:calc(100vh - 32px);display:flex;flex-direction:column}
+.aside-head{padding:18px 18px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.aside-head strong{font-size:17px}
+.bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar div{height:6px;background:var(--lime);width:0%;transition:width .3s ease}
+.count{font-size:13px;color:var(--muted)}
+.list{overflow-y:auto;overscroll-behavior:contain;padding-bottom:8px}
+.mod h2{margin:0;padding:16px 18px 6px;font-size:12px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;font-weight:700}
+.item{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;padding:10px 18px;cursor:pointer}
+.item:hover{background:var(--panel2)}
+.item[aria-current="true"]{background:var(--panel2);box-shadow:inset 3px 0 0 var(--lime)}
+.num{flex:0 0 auto;min-width:38px;height:24px;border-radius:7px;background:var(--line);color:var(--muted);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.item.seen .num{background:var(--teal);color:#fff}
+.item[aria-current="true"] .num{background:var(--lime);color:#1B1B3A}
+.t{flex:1 1 auto;min-width:0;font-size:14px;line-height:1.35}
+.d{flex:0 0 auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:2px}
+
+@media (max-width:900px){
+  main{grid-template-columns:minmax(0,1fr)}
+  aside{position:static;max-height:none}
+}
+@media (max-width:480px){
+  .top{padding:12px 16px}
+  .brand{flex-direction:column;align-items:flex-start;gap:4px}
+  .brand span{font-size:12px}
+  main{padding:16px 16px 48px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top">
+    <a class="brand h" href="./">
+      <img src="web/assets/img/marca/logo-blockers.png" alt="Blockers">
+      <span>Curso Growth Partner</span>
+    </a>
+    <a class="ext" href="web/">Página de venta</a>
+  </div>
+</header>
+
+<main>
+  <section class="player" aria-label="Reproductor">
+    <div class="frame">
+      <video id="video" controls playsinline preload="metadata"></video>
+      <div id="fail" class="fail" hidden>No se pudo cargar este video. Si abriste la página desde el disco, comprueba que la carpeta <code>curso/</code> está junto a este archivo.</div>
+    </div>
+    <div class="meta">
+      <span id="kicker" class="kicker"></span>
+      <h1 id="title" class="h"></h1>
+    </div>
+    <div class="nav">
+      <button id="prev" class="btn" type="button">← Anterior</button>
+      <button id="next" class="btn primary" type="button">Siguiente →</button>
+    </div>
+  </section>
+
+  <aside aria-label="Contenido del curso">
+    <div class="aside-head">
+      <strong class="h">Contenido del curso</strong>
+      <div class="bar" aria-hidden="true"><div id="bar"></div></div>
+      <span id="count" class="count"></span>
+    </div>
+    <nav id="list" class="list"></nav>
+  </aside>
+</main>
+
+<script>
+/* Los videos viven en curso/<carpeta del módulo>/Video <número> - <título>.mp4.
+   Si renombras un archivo o una carpeta, cámbialo también aquí. */
+var MODULOS = [
+  { dir: "Modulo 1 - Bienvenida", nombre: "Bienvenida", videos: [
+    ["01", "Bienvenido, así funciona este curso", "0:44"],
+    ["02", "Qué necesitas para tomar este curso", "0:40"] ] },
+  { dir: "Modulo 2 - Los proyectos", nombre: "Los proyectos", videos: [
+    ["03", "Dónde están nuestros terrenos", "0:40"],
+    ["04", "Altos de Kamala 1", "0:36"],
+    ["05", "Altos de Kamala 2", "0:34"],
+    ["06", "La Cumbre", "0:32"],
+    ["07", "Con qué se entrega el proyecto", "0:30"],
+    ["08", "Medidas de los lotes", "0:44"] ] },
+  { dir: "Modulo 3 - Construcción y escrituras", nombre: "Construcción y escrituras", videos: [
+    ["09", "Qué es una PTAR", "0:36"],
+    ["10", "Construcción - qué se puede y cómo", "0:33"],
+    ["11", "Los tres tipos de escritura", "0:30"],
+    ["12", "La escritura pro indiviso, explicada fácil", "0:33"],
+    ["13", "Escrituración - costos y tiempos", "0:32"] ] },
+  { dir: "Modulo 4 - Pagos y ventas a distancia", nombre: "Pagos y ventas a distancia", videos: [
+    ["14", "Las formas de pago", "0:32"],
+    ["15", "Vender a distancia y al extranjero", "0:27"] ] },
+  { dir: "Modulo 5 - Marketing digital y redes", nombre: "Marketing digital y redes", videos: [
+    ["16", "WhatsApp Business, arma tu oficina", "1:06"],
+    ["16B", "Respuestas rápidas y mensajes automáticos", "1:03"],
+    ["16C", "Etiquetas, no pierdas ni un cliente", "0:53"],
+    ["17", "Facebook e Instagram Ads a WhatsApp", "1:43"],
+    ["17B", "TikTok Ads, tu número en el video", "1:14"],
+    ["17C", "Lee tus resultados y mejora", "1:08"],
+    ["18", "Instagram, tu vitrina", "1:18"] ] },
+  { dir: "Modulo 6 - Atención al cliente", nombre: "Atención al cliente", videos: [
+    ["19", "El proceso de atención paso a paso", "0:34"],
+    ["20", "Las citas presenciales", "0:22"],
+    ["21", "Los referidos, tu mina de oro", "0:26"] ] },
+  { dir: "Modulo 7 - Comisiones", nombre: "Comisiones", videos: [
+    ["22", "Cuándo y cómo te pagan", "0:35"] ] }
+];
+
+(function () {
+  var LISTA = [];
+  MODULOS.forEach(function (m, mi) {
+    m.videos.forEach(function (v) {
+      LISTA.push({
+        id: v[0], titulo: v[1], dur: v[2], modulo: mi + 1, moduloNombre: m.nombre,
+        src: ["curso", m.dir, "Video " + v[0] + " - " + v[1] + ".mp4"].map(encodeURIComponent).join("/")
+      });
+    });
+  });
+
+  var video = document.getElementById("video");
+  var fail = document.getElementById("fail");
+  var list = document.getElementById("list");
+  var prev = document.getElementById("prev");
+  var next = document.getElementById("next");
+  var actual = -1;
+
+  // Lo visto se recuerda en este navegador. Si el almacenamiento no está disponible
+  // (modo privado, bloqueado), la página funciona igual y simplemente no recuerda.
+  var vistos = {};
+  function leer(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  try { (JSON.parse(leer("curso_vistos")) || []).forEach(function (id) { vistos[id] = true; }); } catch (e) {}
+
+  var botones = [];
+  MODULOS.forEach(function (m, mi) {
+    var bloque = document.createElement("div");
+    bloque.className = "mod";
+    var h = document.createElement("h2");
+    h.textContent = "Módulo " + (mi + 1) + " · " + m.nombre;
+    bloque.appendChild(h);
+    LISTA.forEach(function (v, i) {
+      if (v.modulo !== mi + 1) return;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "item";
+      b.innerHTML = '<span class="num"></span><span class="t"></span><span class="d"></span>';
+      b.children[0].textContent = v.id;
+      b.children[1].textContent = v.titulo;
+      b.children[2].textContent = v.dur;
+      b.addEventListener("click", function () {
+        elegir(i, true);
+        if (window.matchMedia("(max-width: 900px)").matches) {
+          document.querySelector(".player").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+      bloque.appendChild(b);
+      botones[i] = b;
+    });
+    list.appendChild(bloque);
+  });
+
+  function pintarProgreso() {
+    var n = 0;
+    LISTA.forEach(function (v, i) {
+      var visto = !!vistos[v.id];
+      if (visto) n++;
+      botones[i].classList.toggle("seen", visto);
+    });
+    document.getElementById("bar").style.width = Math.round(n / LISTA.length * 100) + "%";
+    document.getElementById("count").textContent = n + " de " + LISTA.length + " videos vistos";
+  }
+
+  function marcarVisto(i) {
+    var id = LISTA[i].id;
+    if (vistos[id]) return;
+    vistos[id] = true;
+    guardar("curso_vistos", JSON.stringify(Object.keys(vistos)));
+    pintarProgreso();
+  }
+
+  function elegir(i, reproducir) {
+    if (i < 0 || i >= LISTA.length) return;
+    var v = LISTA[i];
+    if (i !== actual) {
+      actual = i;
+      fail.hidden = true;
+      video.src = v.src;
+      document.getElementById("kicker").textContent = "Módulo " + v.modulo + " · " + v.moduloNombre;
+      document.getElementById("title").textContent = "Video " + v.id + " · " + v.titulo;
+      document.title = "Video " + v.id + " · " + v.titulo + " · Curso Growth Partner";
+      botones.forEach(function (b, j) { b.setAttribute("aria-current", j === i ? "true" : "false"); });
+      prev.disabled = i === 0;
+      next.disabled = i === LISTA.length - 1;
+      guardar("curso_ultimo", v.id);
+      if (history.replaceState) history.replaceState(null, "", "#video-" + v.id);
+      if (window.matchMedia("(min-width: 901px)").matches) botones[i].scrollIntoView({ block: "nearest" });
+    }
+    if (reproducir) { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+  }
+
+  function indicePorId(id) {
+    for (var i = 0; i < LISTA.length; i++) if (LISTA[i].id === id) return i;
+    return -1;
+  }
+
+  prev.addEventListener("click", function () { elegir(actual - 1, true); });
+  next.addEventListener("click", function () { elegir(actual + 1, true); });
+  video.addEventListener("timeupdate", function () {
+    if (video.duration && video.currentTime / video.duration >= 0.9) marcarVisto(actual);
+  });
+  video.addEventListener("ended", function () {
+    marcarVisto(actual);
+    if (actual < LISTA.length - 1) elegir(actual + 1, true);
+  });
+  video.addEventListener("error", function () { fail.hidden = false; });
+  window.addEventListener("hashchange", function () {
+    var i = indicePorId(location.hash.replace("#video-", ""));
+    if (i >= 0) elegir(i, false);
+  });
+
+  pintarProgreso();
+  var inicio = indicePorId(location.hash.replace("#video-", ""));
+  if (inicio < 0) inicio = indicePorId(leer("curso_ultimo"));
+  elegir(inicio < 0 ? 0 : inicio, false);
+})();
+</script>
+</body>
+</html>

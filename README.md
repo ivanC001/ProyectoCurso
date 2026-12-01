@@ -2,10 +2,23 @@
 
 Curso en vídeo (voz de Horacio) y la página de venta que lo ofrece.
 
+## Ver el curso
+
+- **En internet:** https://ivanc001.github.io/ProyectoCurso/ (la página de venta, en `/web/`).
+  Necesita GitHub Pages encendido: *Settings → Pages → Build and deployment → Deploy from a branch →
+  `main` / `/ (root)` → Save*. Tarda uno o dos minutos en publicarse.
+- **En el ordenador:** doble clic en `index.html`.
+
+GitHub **no reproduce vídeos** en su vista de archivos: al abrir un `.mp4` del repositorio sale
+«View raw» y lo descarga. Por eso existe `index.html`, que los reproduce por módulo, pasa solo al
+siguiente al terminar y recuerda en el navegador lo que ya se vio.
+
 ## Estructura
 
 ```
 ProyectoCurso/
+├── index.html                     Reproductor del curso (la lista de vídeos está al final del archivo)
+├── .nojekyll                      Le dice a GitHub Pages que sirva los archivos tal cual
 ├── curso/                         Los 26 vídeos del curso, por módulo
 │   ├── Modulo 1 - Bienvenida/                    (vídeos 01–02)
 │   ├── Modulo 2 - Los proyectos/                 (03–08)
@@ -30,7 +43,10 @@ ProyectoCurso/
 ```
 
 Los vídeos actuales ya no llevan «(v2)» en el nombre: la versión vigente es la de su módulo y la
-anterior está en `Versiones anteriores/`.
+anterior está en `Versiones anteriores/` (el reproductor no las enseña).
+
+**Si renombras o añades un vídeo**, cámbialo también en la lista `MODULOS` de `index.html`: el
+reproductor arma cada ruta con la carpeta del módulo, el número y el título exactos.
 
 ## Cómo abrir la página
 

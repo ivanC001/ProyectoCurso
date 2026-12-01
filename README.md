@@ -4,10 +4,16 @@ Curso en vídeo (voz de Horacio) y la página de venta que lo ofrece.
 
 ## Ver el curso
 
-- **En internet:** https://ivanc001.github.io/ProyectoCurso/ (la página de venta, en `/web/`).
-  Necesita GitHub Pages encendido: *Settings → Pages → Build and deployment → Deploy from a branch →
-  `main` / `/ (root)` → Save*. Tarda uno o dos minutos en publicarse.
+Es un sitio estático: no hay nada que compilar ni instalar, se sirve la carpeta tal cual.
+El reproductor del curso queda en `/` y la página de venta en `/web/`.
+
+- **En la VPS (el sitio de verdad):** la primera vez `git clone https://github.com/ivanC001/ProyectoCurso.git`,
+  después `git pull` para actualizar, y el servidor web apuntando a esa carpeta. nginx ya sirve los
+  `.mp4` con su tipo y por rangos —lo que deja adelantar un vídeo— sin configurar nada. Conviene
+  negar las rutas que empiezan por punto (`location ~ /\. { deny all; }`) para no servir `.git/`.
 - **En el ordenador:** doble clic en `index.html`.
+- **GitHub Pages** (https://ivanc001.github.io/ProyectoCurso/) quedó encendido para probar; no es el
+  sitio de verdad. Se apaga en *Settings → Pages*.
 
 GitHub **no reproduce vídeos** en su vista de archivos: al abrir un `.mp4` del repositorio sale
 «View raw» y lo descarga. Por eso existe `index.html`, que los reproduce por módulo, pasa solo al

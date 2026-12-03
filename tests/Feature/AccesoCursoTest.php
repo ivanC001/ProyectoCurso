@@ -1,0 +1,171 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\File;
+use Tests\TestCase;
+
+class AccesoCursoTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private string $carpeta;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Un video de mentira en una carpeta temporal, con la misma ruta que el primero del curso.
+        $this->carpeta = sys_get_temp_dir().DIRECTORY_SEPARATOR.'curso-test-'.uniqid();
+        File::ensureDirectoryExists($this->carpeta.'/Modulo 1 - Bienvenida');
+        File::put($this->carpeta.'/Modulo 1 - Bienvenida/Video 01 - Bienvenido, así funciona este curso.mp4', str_repeat('x', 1000));
+        config(['curso.ruta' => $this->carpeta]);
+    }
+
+    protected function tearDown(): void
+    {
+        File::deleteDirectory($this->carpeta);
+
+        parent::tearDown();
+    }
+
+    public function test_la_pagina_de_venta_es_publica(): void
+    {
+        $this->get('/')->assertOk()->assertSee('Growth Partner');
+    }
+
+    public function test_la_direccion_antigua_de_la_venta_lleva_a_la_portada(): void
+    {
+        $this->get('/web')->assertStatus(301)->assertRedirect('/');
+    }
+
+    public function test_con_sesion_abierta_el_login_lleva_al_curso(): void
+    {
+        $this->actingAs(User::factory()->conAcceso()->create());
+
+        $this->get('/login')->assertRedirect('/curso');
+    }
+
+    public function test_sin_sesion_el_curso_y_los_videos_mandan_al_login(): void
+    {
+        $this->get('/curso')->assertRedirect('/login');
+        $this->get('/video/01')->assertRedirect('/login');
+    }
+
+    public function test_entra_con_su_correo_y_contrasena(): void
+    {
+        $usuario = User::factory()->conAcceso()->create(['email' => 'ana@ejemplo.com']);
+
+        $this->post('/login', ['email' => ' Ana@Ejemplo.com ', 'password' => 'password'])
+            ->assertRedirect('/curso');
+
+        $this->assertAuthenticatedAs($usuario);
+    }
+
+    public function test_contrasena_equivocada_no_entra(): void
+    {
+        User::factory()->create(['email' => 'ana@ejemplo.com']);
+
+        $this->from('/login')->post('/login', ['email' => 'ana@ejemplo.com', 'password' => 'otra-cosa'])
+            ->assertRedirect('/login')
+            ->assertSessionHasErrors(['email' => 'El correo o la contraseña no son correctos.']);
+
+        $this->assertGuest();
+    }
+
+    public function test_tras_cinco_intentos_fallidos_hay_que_esperar(): void
+    {
+        User::factory()->create(['email' => 'ana@ejemplo.com']);
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/login', ['email' => 'ana@ejemplo.com', 'password' => 'mal']);
+        }
+
+        // Ni siquiera la contraseña buena entra hasta que pase el minuto.
+        $this->post('/login', ['email' => 'ana@ejemplo.com', 'password' => 'password'])
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
+
+    public function test_cuenta_sin_acceso_ve_el_aviso_y_no_los_videos(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $this->get('/curso')->assertForbidden()->assertSee('aún no tiene acceso');
+        $this->get('/video/01')->assertForbidden();
+    }
+
+    public function test_con_acceso_ve_el_reproductor_y_el_video(): void
+    {
+        $this->actingAs(User::factory()->conAcceso()->create());
+
+        $this->get('/curso')->assertOk()->assertSee('Contenido del curso')->assertSee('"id":"16B"', false);
+
+        $respuesta = $this->get('/video/01');
+        $respuesta->assertOk();
+        $this->assertSame('video/mp4', $respuesta->headers->get('Content-Type'));
+    }
+
+    public function test_el_video_se_puede_adelantar(): void
+    {
+        $this->actingAs(User::factory()->conAcceso()->create());
+
+        $this->get('/video/01', ['Range' => 'bytes=100-199'])
+            ->assertStatus(206)
+            ->assertHeader('Content-Range', 'bytes 100-199/1000');
+    }
+
+    public function test_el_video_se_entrega_por_trozos(): void
+    {
+        File::put($this->carpeta.'/Modulo 1 - Bienvenida/Video 01 - Bienvenido, así funciona este curso.mp4', str_repeat('x', 5 * 1024 * 1024));
+        $this->actingAs(User::factory()->conAcceso()->create());
+
+        // «Hasta el final» se responde con 512 KB; el navegador pide el resto después.
+        $this->get('/video/01', ['Range' => 'bytes=0-'])
+            ->assertStatus(206)
+            ->assertHeader('Content-Range', 'bytes 0-524287/5242880');
+
+        // El último trozo no se pasa del final del archivo.
+        $this->get('/video/01', ['Range' => 'bytes=4980736-'])
+            ->assertStatus(206)
+            ->assertHeader('Content-Range', 'bytes 4980736-5242879/5242880');
+    }
+
+    public function test_solo_se_sirven_los_videos_de_la_lista(): void
+    {
+        $this->actingAs(User::factory()->conAcceso()->create());
+
+        $this->get('/video/99')->assertNotFound();
+        $this->get('/video/..%2F..%2F.env')->assertNotFound();
+        // Está en la lista pero el archivo no existe en la carpeta de prueba.
+        $this->get('/video/02')->assertNotFound();
+    }
+
+    public function test_quitar_el_acceso_corta_los_videos_al_momento(): void
+    {
+        $usuario = User::factory()->conAcceso()->create();
+        $this->actingAs($usuario)->get('/video/01')->assertOk();
+
+        $usuario->update(['tiene_acceso' => false]);
+
+        $this->actingAs($usuario->fresh())->get('/video/01')->assertForbidden();
+    }
+
+    public function test_el_administrador_siempre_ve_el_curso(): void
+    {
+        $this->actingAs(User::factory()->create(['es_admin' => true, 'tiene_acceso' => false]));
+
+        $this->get('/curso')->assertOk();
+        $this->get('/video/01')->assertOk();
+    }
+
+    public function test_salir_cierra_la_sesion(): void
+    {
+        $this->actingAs(User::factory()->conAcceso()->create());
+
+        $this->post('/logout')->assertRedirect('/login');
+        $this->assertGuest();
+    }
+}

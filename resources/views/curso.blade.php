@@ -1,47 +1,18 @@
-<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Curso Growth Partner · Blockers</title>
-<meta name="description" content="Curso Growth Partner Inmobiliario de Blockers: 26 videos cortos en 7 módulos.">
-<link rel="icon" href="web/assets/img/marca/logo-blockers.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+@extends('layouts.app')
+
+@section('titulo', 'Curso Growth Partner')
+
+@push('estilos')
 <style>
-:root{--bg:#14142B;--panel:#1B1B3A;--panel2:#24244A;--line:#2E2E55;--text:#F5F5F0;--muted:#A8A8C0;--lime:#D4E157;--teal:#2E9E9B}
-*{box-sizing:border-box}
-/* Sin esto, cualquier regla con display (como .fail{display:flex}) le gana al atributo hidden
-   y el aviso de error tapaba el video siempre. */
-[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.h{font-family:'Plus Jakarta Sans',Inter,sans-serif}
-a{color:inherit}
-button{font:inherit;color:inherit}
-
-header{background:var(--panel);border-bottom:1px solid var(--line)}
-.top{max-width:1280px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:flex;align-items:center;gap:12px;text-decoration:none;min-width:0}
-.brand img{height:26px;width:auto;display:block}
-.brand span{font-weight:600;font-size:14px;color:var(--lime);white-space:nowrap}
-.ext{flex:0 0 auto;text-decoration:none;font-size:14px;font-weight:600;border:1px solid #4B4B7A;padding:8px 14px;border-radius:10px;white-space:nowrap}
-.ext:hover{border-color:var(--lime);color:var(--lime)}
-
-main{max-width:1280px;margin:0 auto;padding:24px 20px 56px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+main{width:100%;max-width:1280px;margin:0 auto;padding:24px 20px 56px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
 .player{display:flex;flex-direction:column;gap:18px;min-width:0}
 .frame{position:relative;border-radius:18px;overflow:hidden;background:#000;border:1px solid var(--line)}
 video{display:block;width:100%;aspect-ratio:16/9;background:#000}
 .fail{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:#000;color:var(--muted);font-size:15px;line-height:1.5}
 .meta{display:flex;flex-direction:column;gap:8px}
 .kicker{font-size:12px;letter-spacing:2px;font-weight:700;color:var(--lime);text-transform:uppercase}
-h1{margin:0;font-size:clamp(22px,2.6vw,32px);line-height:1.15;font-weight:800;letter-spacing:-.5px}
+.player h1{margin:0;font-size:clamp(22px,2.6vw,32px);line-height:1.15;font-weight:800;letter-spacing:-.5px}
 .nav{display:flex;gap:10px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 16px;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none}
-.btn:hover:not(:disabled){border-color:var(--lime)}
-.btn.primary{background:var(--lime);border-color:var(--lime);color:#1B1B3A}
-.btn:disabled{opacity:.35;cursor:not-allowed}
-.btn:focus-visible,.item:focus-visible,.ext:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 
 aside{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;position:sticky;top:16px;max-height:calc(100vh - 32px);display:flex;flex-direction:column}
 .aside-head{padding:18px 18px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
@@ -65,30 +36,17 @@ aside{background:var(--panel);border:1px solid var(--line);border-radius:18px;ov
   aside{position:static;max-height:none}
 }
 @media (max-width:480px){
-  .top{padding:12px 16px}
-  .brand{flex-direction:column;align-items:flex-start;gap:4px}
-  .brand span{font-size:12px}
   main{padding:16px 16px 48px}
 }
 </style>
-</head>
-<body>
+@endpush
 
-<header>
-  <div class="top">
-    <a class="brand h" href="./">
-      <img src="web/assets/img/marca/logo-blockers.png" alt="Blockers">
-      <span>Curso Growth Partner</span>
-    </a>
-    <a class="ext" href="web/">Página de venta</a>
-  </div>
-</header>
-
+@section('contenido')
 <main>
   <section class="player" aria-label="Reproductor">
     <div class="frame">
-      <video id="video" controls playsinline preload="metadata"></video>
-      <div id="fail" class="fail" hidden>No se pudo cargar este video. Si abriste la página desde el disco, comprueba que la carpeta <code>curso/</code> está junto a este archivo.</div>
+      <video id="video" controls controlslist="nodownload" playsinline preload="metadata"></video>
+      <div id="fail" class="fail" hidden>No se pudo cargar este video. Vuelve a cargar la página: si tu sesión caducó, te pedirá entrar de nuevo.</div>
     </div>
     <div class="meta">
       <span id="kicker" class="kicker"></span>
@@ -109,54 +67,23 @@ aside{background:var(--panel);border:1px solid var(--line);border-radius:18px;ov
     <nav id="list" class="list"></nav>
   </aside>
 </main>
+@endsection
 
+@push('scripts')
 <script>
-/* Los videos viven en curso/<carpeta del módulo>/Video <número> - <título>.mp4.
-   Si renombras un archivo o una carpeta, cámbialo también aquí. */
-var MODULOS = [
-  { dir: "Modulo 1 - Bienvenida", nombre: "Bienvenida", videos: [
-    ["01", "Bienvenido, así funciona este curso", "0:44"],
-    ["02", "Qué necesitas para tomar este curso", "0:40"] ] },
-  { dir: "Modulo 2 - Los proyectos", nombre: "Los proyectos", videos: [
-    ["03", "Dónde están nuestros terrenos", "0:40"],
-    ["04", "Altos de Kamala 1", "0:36"],
-    ["05", "Altos de Kamala 2", "0:34"],
-    ["06", "La Cumbre", "0:32"],
-    ["07", "Con qué se entrega el proyecto", "0:30"],
-    ["08", "Medidas de los lotes", "0:44"] ] },
-  { dir: "Modulo 3 - Construcción y escrituras", nombre: "Construcción y escrituras", videos: [
-    ["09", "Qué es una PTAR", "0:36"],
-    ["10", "Construcción - qué se puede y cómo", "0:33"],
-    ["11", "Los tres tipos de escritura", "0:30"],
-    ["12", "La escritura pro indiviso, explicada fácil", "0:33"],
-    ["13", "Escrituración - costos y tiempos", "0:32"] ] },
-  { dir: "Modulo 4 - Pagos y ventas a distancia", nombre: "Pagos y ventas a distancia", videos: [
-    ["14", "Las formas de pago", "0:32"],
-    ["15", "Vender a distancia y al extranjero", "0:27"] ] },
-  { dir: "Modulo 5 - Marketing digital y redes", nombre: "Marketing digital y redes", videos: [
-    ["16", "WhatsApp Business, arma tu oficina", "1:06"],
-    ["16B", "Respuestas rápidas y mensajes automáticos", "1:03"],
-    ["16C", "Etiquetas, no pierdas ni un cliente", "0:53"],
-    ["17", "Facebook e Instagram Ads a WhatsApp", "1:43"],
-    ["17B", "TikTok Ads, tu número en el video", "1:14"],
-    ["17C", "Lee tus resultados y mejora", "1:08"],
-    ["18", "Instagram, tu vitrina", "1:18"] ] },
-  { dir: "Modulo 6 - Atención al cliente", nombre: "Atención al cliente", videos: [
-    ["19", "El proceso de atención paso a paso", "0:34"],
-    ["20", "Las citas presenciales", "0:22"],
-    ["21", "Los referidos, tu mina de oro", "0:26"] ] },
-  { dir: "Modulo 7 - Comisiones", nombre: "Comisiones", videos: [
-    ["22", "Cuándo y cómo te pagan", "0:35"] ] }
-];
+/* La lista sale de config/curso.php. Cada video se pide a /video/<número>, que comprueba
+   la sesión y el permiso antes de entregarlo. */
+var MODULOS = @json($modulos);
+// Lo que el servidor ya tiene como visto (en cualquier dispositivo) y adónde avisar del avance.
+var VISTOS_SERVIDOR = @json($vistos);
+var PROGRESO_URL = @json(route('progreso', '__ID__'));
+var TOKEN = @json(csrf_token());
 
 (function () {
   var LISTA = [];
   MODULOS.forEach(function (m, mi) {
     m.videos.forEach(function (v) {
-      LISTA.push({
-        id: v[0], titulo: v[1], dur: v[2], modulo: mi + 1, moduloNombre: m.nombre,
-        src: ["curso", m.dir, "Video " + v[0] + " - " + v[1] + ".mp4"].map(encodeURIComponent).join("/")
-      });
+      LISTA.push({ id: v.id, titulo: v.titulo, dur: v.dur, modulo: mi + 1, moduloNombre: m.nombre, src: v.src });
     });
   });
 
@@ -173,6 +100,41 @@ var MODULOS = [
   function leer(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function guardar(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   try { (JSON.parse(leer("curso_vistos")) || []).forEach(function (id) { vistos[id] = true; }); } catch (e) {}
+
+  // Avisa al servidor hasta qué segundo llegó en un video; es el avance que ve el administrador.
+  // Si un aviso falla no pasa nada: el siguiente lleva otra vez el punto más lejano.
+  function enviar(id, segundos, completo, alSalir) {
+    var datos = new FormData();
+    datos.append("_token", TOKEN);
+    datos.append("segundos", Math.floor(segundos));
+    if (completo) datos.append("completo", "1");
+    var url = PROGRESO_URL.replace("__ID__", encodeURIComponent(id));
+    // Al cerrar la pestaña, sendBeacon es lo único que el navegador deja terminar.
+    if (alSalir && navigator.sendBeacon && navigator.sendBeacon(url, datos)) return;
+    try {
+      fetch(url, { method: "POST", body: datos, credentials: "same-origin", keepalive: true, headers: { Accept: "application/json" } })
+        .catch(function () {});
+    } catch (e) {}
+  }
+
+  // Lo que se vio antes de que existiera el seguimiento (o en un navegador que el servidor no
+  // conocía) se le cuenta también, para que el panel no lo enseñe como pendiente.
+  var enServidor = {};
+  VISTOS_SERVIDOR.forEach(function (id) { enServidor[id] = true; });
+  Object.keys(vistos).forEach(function (id) { if (!enServidor[id]) enviar(id, 0, true); });
+  VISTOS_SERVIDOR.forEach(function (id) { vistos[id] = true; });
+  guardar("curso_vistos", JSON.stringify(Object.keys(vistos)));
+
+  var lejos = {};    // id → segundo más lejano al que llegó en esta visita
+  var enviado = {};  // id → último segundo que ya se mandó
+  function avisar(i, completo, alSalir) {
+    if (i < 0) return;
+    var id = LISTA[i].id;
+    var seg = Math.floor(lejos[id] || 0);
+    if (!completo && seg <= (id in enviado ? enviado[id] : -1)) return;
+    enviado[id] = seg;
+    enviar(id, seg, completo, alSalir);
+  }
 
   var botones = [];
   MODULOS.forEach(function (m, mi) {
@@ -219,12 +181,14 @@ var MODULOS = [
     vistos[id] = true;
     guardar("curso_vistos", JSON.stringify(Object.keys(vistos)));
     pintarProgreso();
+    avisar(i, true);
   }
 
   function elegir(i, reproducir) {
     if (i < 0 || i >= LISTA.length) return;
     var v = LISTA[i];
     if (i !== actual) {
+      avisar(actual);  // hasta dónde llegó en el que deja
       actual = i;
       fail.hidden = true;
       video.src = v.src;
@@ -249,8 +213,18 @@ var MODULOS = [
   prev.addEventListener("click", function () { elegir(actual - 1, true); });
   next.addEventListener("click", function () { elegir(actual + 1, true); });
   video.addEventListener("timeupdate", function () {
+    var id = LISTA[actual].id;
+    lejos[id] = Math.max(lejos[id] || 0, video.currentTime);
     if (video.duration && video.currentTime / video.duration >= 0.9) marcarVisto(actual);
+    // Mientras se reproduce, un aviso cada 15 segundos de avance.
+    else if (lejos[id] - (id in enviado ? enviado[id] : 0) >= 15) avisar(actual);
   });
+  video.addEventListener("play", function () { avisar(actual); });
+  video.addEventListener("pause", function () { avisar(actual); });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") avisar(actual, false, true);
+  });
+  window.addEventListener("pagehide", function () { avisar(actual, false, true); });
   video.addEventListener("ended", function () {
     marcarVisto(actual);
     if (actual < LISTA.length - 1) elegir(actual + 1, true);
@@ -267,5 +241,4 @@ var MODULOS = [
   elegir(inicio < 0 ? 0 : inicio, false);
 })();
 </script>
-</body>
-</html>
+@endpush

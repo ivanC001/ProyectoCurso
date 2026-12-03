@@ -1,3 +1,5 @@
+{{-- Página de venta (pública, en /web). Las rutas a imágenes y videos salen de public/assets con asset(),
+     así que og:image ya lleva la dirección completa del dominio donde esté publicada. --}}
 <!doctype html>
 <html lang="es">
 <head>
@@ -7,15 +9,16 @@
 <meta name="description" content="Gana de 4 a 40 millones de pesos al mes vendiendo terrenos sin ser dueño de ninguno. Curso Growth Partner Inmobiliario de Blockers.">
 <meta property="og:title" content="¿Te gustaría ganar de 4 hasta 40 millones de pesos al mes?">
 <meta property="og:description" content="Vende terrenos económicos de alta rotación sin ser dueño de ninguno. Curso Growth Partner Inmobiliario de Blockers.">
-<meta property="og:image" content="assets/img/posters/poster-video-inicial.jpg">
+<meta property="og:image" content="{{ asset('assets/img/posters/poster-video-inicial.jpg') }}">
 <meta property="og:type" content="website">
-<link rel="icon" href="assets/img/marca/logo-blockers.png">
+<link rel="icon" href="{{ asset('assets/img/marca/logo-blockers.png') }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap">
 <style>
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+/* scroll-padding-top: al saltar a #nivel2, #precio… la barra fija no tapa el principio de la sección. */
+html{scroll-behavior:smooth;scroll-padding-top:80px}
 body{margin:0;background:#F5F5F0;font-family:Inter,system-ui,sans-serif;color:#1B1B3A;-webkit-font-smoothing:antialiased}
 a{color:#1B1B3A}a:hover{color:#2E9E9B}
 img,video{max-width:100%}
@@ -35,9 +38,47 @@ details summary::after{content:"+";float:right;font-weight:700}
 details[open] summary::after{content:"–"}
 .wa-float{position:fixed;right:18px;bottom:18px;z-index:50;width:58px;height:58px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .price-card>div{flex-wrap:wrap}
+
+/* Barra de arriba: se queda pegada al hacer scroll. Translúcida con desenfoque donde el navegador
+   lo soporta; en cuanto la página baja gana una sombra (clase is-scrolled, la pone el script). */
+.nav{position:sticky;top:0;z-index:40;background:#1B1B3A;color:#F5F5F0;border-bottom:1px solid #2E2E55;transition:box-shadow .25s ease}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .nav{background:rgba(27,27,58,.93);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+}
+.nav.is-scrolled{box-shadow:0 10px 30px -12px rgba(10,10,30,.55)}
+.nav-in{padding-top:18px;padding-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+
+/* Pie */
+.pie{background:#1B1B3A;color:#A8A8C0;font-size:15px;line-height:1.6}
+.pie a{color:#E4E4EC;text-decoration:none}
+.pie a:hover{color:#D4E157}
+.pie-grid{display:grid;gap:40px 32px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);padding-top:64px;padding-bottom:48px}
+.pie-logo{display:inline-flex;align-items:center;gap:10px}
+.pie-logo img{height:30px;width:auto;display:block}
+.pie-logo span{font-weight:600;font-size:14px;color:#D4E157;white-space:nowrap}
+.pie-marca p{margin:16px 0 22px;max-width:380px}
+.pie .pie-cta{display:inline-flex;align-items:center;gap:8px;border:1px solid #4B4B7A;border-radius:12px;padding:10px 16px;font-weight:600;color:#F5F5F0}
+.pie .pie-cta:hover{border-color:#D4E157;color:#D4E157}
+.pie-tit{margin:0 0 16px;font-size:13px;letter-spacing:2px;font-weight:700;color:#F5F5F0;text-transform:uppercase}
+.pie ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+/* Enlaces a niveles que aún no se han abierto: con candado y sin clic hasta terminar el video. */
+.pie a[aria-disabled="true"]{pointer-events:none;color:#8A8AA8}
+.pie a[aria-disabled="true"]::before{content:"🔒";margin-right:8px;font-size:12px}
+.pie-nota{margin:14px 0 0;font-size:13px;color:#8A8AA8}
+/* padding-right: deja libre la esquina donde flota el botón de WhatsApp. */
+.pie-base{border-top:1px solid #2E2E55;padding:22px 64px 28px 0;display:flex;justify-content:space-between;gap:6px 24px;flex-wrap:wrap;font-size:13px}
+@media (max-width:860px){
+  .pie-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pie-marca{grid-column:1/-1}
+}
+@media (max-width:520px){
+  .pie-grid{grid-template-columns:minmax(0,1fr);gap:36px;padding-top:48px;padding-bottom:40px}
+}
+
 /* Teléfono: por debajo de ~414 px el rótulo «Growth Partner» se montaba sobre «Escríbenos»
    y «$2.000.000» se salía de la tarjeta del precio. */
 @media (max-width:440px){
+  .nav-in{padding-top:12px;padding-bottom:12px}
   .brand{flex-direction:column!important;align-items:flex-start!important;gap:4px!important}
   .brand-tag{margin-left:0!important;font-size:12px!important}
   .price-box{padding:28px 20px!important}
@@ -47,13 +88,17 @@ details[open] summary::after{content:"–"}
 </head>
 <body>
 
-<header class="dark" style="border-bottom:1px solid #2E2E55">
-  <div class="wrap" style="padding-top:18px;padding-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+<header id="nav" class="nav">
+  <div class="wrap nav-in">
     <a href="#inicio" class="h brand" style="display:flex;align-items:center;gap:10px;text-decoration:none">
-      <img src="assets/img/marca/logo-blockers.png" alt="Blockers" style="height:30px;width:auto;display:block">
+      <img src="{{ asset('assets/img/marca/logo-blockers.png') }}" alt="Blockers" style="height:30px;width:auto;display:block">
       <span class="brand-tag" style="font-weight:600;font-size:14px;color:#D4E157;margin-left:4px;white-space:nowrap">Growth Partner</span>
     </a>
-    <a class="js-wa" href="#" target="_blank" rel="noopener" style="color:#F5F5F0;text-decoration:none;font-size:15px;font-weight:600;border:1px solid #4B4B7A;padding:10px 16px;border-radius:12px;white-space:nowrap">Escríbenos</a>
+    <div style="display:flex;align-items:center;gap:6px">
+      {{-- Para quien ya tiene cuenta: sin sesión lleva al login, con sesión directo al curso. --}}
+      <a href="{{ route('curso') }}" style="color:#C9C9D6;text-decoration:none;font-size:15px;font-weight:600;padding:10px 10px;white-space:nowrap">Entrar</a>
+      <a class="js-wa" href="#" target="_blank" rel="noopener" style="color:#F5F5F0;text-decoration:none;font-size:15px;font-weight:600;border:1px solid #4B4B7A;padding:10px 16px;border-radius:12px;white-space:nowrap">Escríbenos</a>
+    </div>
   </div>
 </header>
 
@@ -65,7 +110,12 @@ details[open] summary::after{content:"–"}
     <p style="margin:0;font-size:18px;color:#C9C9D6">≈ US$1.200 a US$12.000 al mes · vendiendo terrenos sin ser dueño de ninguno</p>
 
     <div style="width:100%;border-radius:22px;overflow:hidden;background:#2E2E55;border:1px solid #3D3D6B">
-      <video id="v1" src="assets/video/video-inicial.mp4" poster="assets/img/posters/poster-video-inicial.jpg" controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" disablepictureinpicture style="width:100%;aspect-ratio:16/9;display:block;background:#000"></video>
+      <div style="position:relative">
+        <video id="v1" src="{{ asset('assets/video/video-inicial.mp4') }}" poster="{{ asset('assets/img/posters/poster-video-inicial.jpg') }}" controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" disablepictureinpicture style="width:100%;aspect-ratio:16/9;display:block;background:#000"></video>
+        {{-- Etiqueta flotante sobre el video, por encima de los controles. pointer-events:none deja
+             pasar los clics al video (play, pausa, volumen). --}}
+        <img src="{{ asset('assets/img/avisos/aviso-whatsapp.webp') }}" alt="Nunca te pediremos dinero por WhatsApp. No caigas en estafas." width="1520" height="208" style="position:absolute;left:3%;bottom:max(14%,66px);width:clamp(190px,44%,440px);height:auto;display:block;pointer-events:none">
+      </div>
       <div style="height:6px;background:#1B1B3A"><div id="bar" style="height:6px;background:#D4E157;width:0%"></div></div>
     </div>
 
@@ -102,7 +152,7 @@ details[open] summary::after{content:"–"}
     </div>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))">
       <div class="card" style="overflow:hidden">
-        <img src="assets/img/proyectos/altos-de-kamala.jpg" alt="Portería de Altos de Kamala" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover;display:block">
+        <img src="{{ asset('assets/img/proyectos/altos-de-kamala.jpg') }}" alt="Portería de Altos de Kamala" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover;display:block">
         <div style="padding:24px;display:flex;flex-direction:column;gap:12px">
           <h3 class="h" style="margin:0;font-size:22px">Altos de Kamala</h3>
           <p class="muted" style="margin:0">348 lotes · 99% vendido · ya hay casas en construcción</p>
@@ -110,7 +160,7 @@ details[open] summary::after{content:"–"}
         </div>
       </div>
       <div class="card" style="overflow:hidden">
-        <img src="assets/img/proyectos/altos-de-kamala-2.jpg" alt="Entrada de Altos de Kamala 2" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover;display:block">
+        <img src="{{ asset('assets/img/proyectos/altos-de-kamala-2.jpg') }}" alt="Entrada de Altos de Kamala 2" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover;display:block">
         <div style="padding:24px;display:flex;flex-direction:column;gap:12px">
           <h3 class="h" style="margin:0;font-size:22px">Altos de Kamala 2</h3>
           <p class="muted" style="margin:0">990 lotes · 60% vendido · obras avanzando</p>
@@ -118,7 +168,7 @@ details[open] summary::after{content:"–"}
         </div>
       </div>
       <div class="card" style="overflow:hidden">
-        <img src="assets/img/proyectos/la-cumbre.jpg" alt="Render de la zona social de La Cumbre" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover;display:block">
+        <img src="{{ asset('assets/img/proyectos/la-cumbre.jpg') }}" alt="Render de la zona social de La Cumbre" loading="lazy" style="width:100%;aspect-ratio:16/10;object-fit:cover;display:block">
         <div style="padding:24px;display:flex;flex-direction:column;gap:12px">
           <h3 class="h" style="margin:0;font-size:22px">La Cumbre</h3>
           <p class="muted" style="margin:0">400 lotes · 12% vendido · el que más inventario tiene (imagen: render)</p>
@@ -140,8 +190,8 @@ details[open] summary::after{content:"–"}
 
     <div style="display:flex;flex-wrap:wrap;gap:32px;background:#2E2E55;border-radius:26px;padding:clamp(20px,3vw,36px);align-items:center">
       <div style="flex:1 1 420px;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
-        <img src="assets/img/casos/quinti-bmw-1.jpg" alt="Quinti sentado sobre su BMW" loading="lazy" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:18px;display:block">
-        <img src="assets/img/casos/quinti-bmw-2.jpg" alt="Quinti caminando junto a su BMW" loading="lazy" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:18px;display:block">
+        <img src="{{ asset('assets/img/casos/quinti-bmw-1.jpg') }}" alt="Quinti sentado sobre su BMW" loading="lazy" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:18px;display:block">
+        <img src="{{ asset('assets/img/casos/quinti-bmw-2.jpg') }}" alt="Quinti caminando junto a su BMW" loading="lazy" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:18px;display:block">
       </div>
       <div style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:20px">
         <span style="align-self:flex-start;background:#D4E157;color:#1B1B3A;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700">CASO DESTACADO</span>
@@ -156,7 +206,7 @@ details[open] summary::after{content:"–"}
 
     <div style="display:flex;flex-wrap:wrap;gap:32px;align-items:center">
       <div style="flex:0 1 300px;min-width:0;margin:0 auto">
-        <video src="assets/video/quinti.mp4" poster="assets/img/posters/poster-video-quinti.jpg" controls playsinline preload="none" style="width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:22px;display:block;background:#000"></video>
+        <video src="{{ asset('assets/video/quinti.mp4') }}" poster="{{ asset('assets/img/posters/poster-video-quinti.jpg') }}" controls playsinline preload="none" style="width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:22px;display:block;background:#000"></video>
         <p style="margin:10px 0 0;font-size:14px;color:#C9C9D6;text-align:center">Quinti en la sala de ventas de Altos de Kamala</p>
       </div>
       <div style="flex:1 1 520px;min-width:0;display:flex;flex-direction:column;gap:18px">
@@ -185,12 +235,12 @@ details[open] summary::after{content:"–"}
         <span style="font-size:14px;color:#A8A8C0">Datos personales difuminados</span>
       </div>
       <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:14px">
-        <img src="assets/img/comprobantes/comprobante-1.jpg" alt="Comprobante de transferencia por 3.365.000 pesos" loading="lazy" style="width:100%;aspect-ratio:9/16;object-fit:cover;object-position:top;border-radius:14px;display:block;background:#F5F5F0">
-        <img src="assets/img/comprobantes/comprobante-2.jpg" alt="Comprobante de transferencia por 4.000.000 de pesos" loading="lazy" style="width:100%;aspect-ratio:9/16;object-fit:cover;object-position:top;border-radius:14px;display:block;background:#F5F5F0">
-        <img src="assets/img/comprobantes/comprobante-3.jpg" alt="Comprobante de transferencia por 2.500.000 pesos" loading="lazy" style="width:100%;aspect-ratio:9/16;object-fit:cover;object-position:top;border-radius:14px;display:block;background:#F5F5F0">
-        <img src="assets/img/comprobantes/comprobante-4.jpg" alt="Comprobante de transferencia por 2.000.000 de pesos" loading="lazy" style="width:100%;aspect-ratio:9/16;object-fit:cover;object-position:top;border-radius:14px;display:block;background:#F5F5F0">
-        <img src="assets/img/comprobantes/comprobante-5.jpg" alt="Comprobante de transferencia por 1.500.000 pesos" loading="lazy" style="width:100%;aspect-ratio:9/16;object-fit:cover;object-position:top;border-radius:14px;display:block;background:#F5F5F0">
-        <img src="assets/img/comprobantes/comprobante-6.jpg" alt="Comprobante de transferencia por 1.375.000 pesos" loading="lazy" style="width:100%;aspect-ratio:9/16;object-fit:cover;object-position:top;border-radius:14px;display:block;background:#F5F5F0">
+        <img src="{{ asset('assets/img/comprobantes/comprobante-1.jpg') }}" alt="Comprobante de transferencia por 3.365.000 pesos" loading="lazy" style="width:100%;aspect-ratio:9/16;object-fit:cover;object-position:top;border-radius:14px;display:block;background:#F5F5F0">
+        <img src="{{ asset('assets/img/comprobantes/comprobante-2.jpg') }}" alt="Comprobante de transferencia por 4.000.000 de pesos" loading="lazy" style="width:100%;aspect-ratio:9/16;object-fit:cover;object-position:top;border-radius:14px;display:block;background:#F5F5F0">
+        <img src="{{ asset('assets/img/comprobantes/comprobante-3.jpg') }}" alt="Comprobante de transferencia por 2.500.000 pesos" loading="lazy" style="width:100%;aspect-ratio:9/16;object-fit:cover;object-position:top;border-radius:14px;display:block;background:#F5F5F0">
+        <img src="{{ asset('assets/img/comprobantes/comprobante-4.jpg') }}" alt="Comprobante de transferencia por 2.000.000 de pesos" loading="lazy" style="width:100%;aspect-ratio:9/16;object-fit:cover;object-position:top;border-radius:14px;display:block;background:#F5F5F0">
+        <img src="{{ asset('assets/img/comprobantes/comprobante-5.jpg') }}" alt="Comprobante de transferencia por 1.500.000 pesos" loading="lazy" style="width:100%;aspect-ratio:9/16;object-fit:cover;object-position:top;border-radius:14px;display:block;background:#F5F5F0">
+        <img src="{{ asset('assets/img/comprobantes/comprobante-6.jpg') }}" alt="Comprobante de transferencia por 1.375.000 pesos" loading="lazy" style="width:100%;aspect-ratio:9/16;object-fit:cover;object-position:top;border-radius:14px;display:block;background:#F5F5F0">
       </div>
     </div>
 
@@ -198,10 +248,10 @@ details[open] summary::after{content:"–"}
       <h3 class="h" style="margin:0;font-size:26px">A dónde te puede llevar este modelo</h3>
       <p style="margin:0;color:#C9C9D6;font-size:17px;line-height:1.6;max-width:760px">Nicolás quebró más de 20 empresas antes de encontrar la venta de terrenos. Hoy viaja por el mundo y vende desde donde esté.</p>
       <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px">
-        <img src="assets/img/casos/nicolas-roma.jpg" alt="Nicolás frente al Coliseo de Roma" loading="lazy" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:18px;display:block">
-        <img src="assets/img/casos/blockers-nieve.jpg" alt="La palabra Blockers escrita en la nieve" loading="lazy" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:18px;display:block">
-        <img src="assets/img/casos/nicolas-disney.jpg" alt="Nicolás frente al castillo de Disneyland" loading="lazy" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:18px;display:block">
-        <img src="assets/img/casos/casa-carros.jpg" alt="Casa y carros de alta gama" loading="lazy" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:18px;display:block">
+        <img src="{{ asset('assets/img/casos/nicolas-roma.jpg') }}" alt="Nicolás frente al Coliseo de Roma" loading="lazy" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:18px;display:block">
+        <img src="{{ asset('assets/img/casos/blockers-nieve.jpg') }}" alt="La palabra Blockers escrita en la nieve" loading="lazy" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:18px;display:block">
+        <img src="{{ asset('assets/img/casos/nicolas-disney.jpg') }}" alt="Nicolás frente al castillo de Disneyland" loading="lazy" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:18px;display:block">
+        <img src="{{ asset('assets/img/casos/casa-carros.jpg') }}" alt="Casa y carros de alta gama" loading="lazy" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:18px;display:block">
       </div>
       <p style="margin:0;font-size:13px;color:#A8A8C0">No prometemos ganancias: tus resultados dependen de tu trabajo. Estos son casos reales del equipo.</p>
     </div>
@@ -209,7 +259,7 @@ details[open] summary::after{content:"–"}
 </section>
 
 <!-- NIVEL 4: CÓMO EMPEZAR -->
-<section>
+<section id="empezar">
   <div class="wrap" style="padding-top:88px;padding-bottom:88px;display:flex;flex-direction:column;gap:36px">
     <div style="display:flex;flex-direction:column;gap:12px;max-width:720px">
       <span class="kicker" style="color:#1F7A78">NIVEL 4 · CÓMO EMPEZAR</span>
@@ -248,7 +298,7 @@ details[open] summary::after{content:"–"}
 </section>
 
 <!-- FAQ -->
-<section>
+<section id="faq">
   <div style="max-width:860px;margin:0 auto;padding:0 24px 96px;display:flex;flex-direction:column;gap:14px">
     <h2 class="h" style="margin:0 0 12px;font-size:clamp(28px,3.2vw,40px);font-weight:800">Preguntas frecuentes</h2>
     <details class="card" style="border-radius:14px;padding:20px 22px"><summary class="h" style="font-weight:700;font-size:18px;cursor:pointer">¿Es un multinivel?</summary><p class="muted" style="margin:12px 0 0;line-height:1.6">No. Ganas por cada terreno que vendes, no por meter gente.</p></details>
@@ -260,10 +310,48 @@ details[open] summary::after{content:"–"}
 
 </div><!-- /unlocked -->
 
-<footer class="dark" style="color:#A8A8C0">
-  <div class="wrap" style="padding-top:32px;padding-bottom:32px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px">
-    <span>© Blockers Group · Growth Partner Inmobiliario</span>
-    <a href="https://blockersgroup.com" style="color:#D4E157">blockersgroup.com</a>
+<footer class="pie">
+  <div class="wrap">
+    <div class="pie-grid">
+      <div class="pie-marca">
+        <a href="#inicio" class="h pie-logo">
+          <img src="{{ asset('assets/img/marca/logo-blockers.png') }}" alt="Blockers">
+          <span>Growth Partner</span>
+        </a>
+        <p>Vende terrenos económicos de alta rotación en Flandes, Tolima, sin ser dueño de ninguno. Te capacitamos, activamos tus anuncios y tú cierras la venta por WhatsApp.</p>
+        <a class="h pie-cta js-wa" href="#" target="_blank" rel="noopener">Escríbenos por WhatsApp →</a>
+      </div>
+
+      {{-- Los niveles 2 en adelante están ocultos hasta terminar el video: sus enlaces salen con
+           candado (aria-disabled) y el script los abre en unlock(). --}}
+      <nav aria-label="Secciones de la página">
+        <h2 class="h pie-tit">El recorrido</h2>
+        <ul>
+          <li><a href="#inicio">Nivel 1 · El video</a></li>
+          <li><a class="js-nivel" href="#nivel2" aria-disabled="true" tabindex="-1">Nivel 2 · Los proyectos</a></li>
+          <li><a class="js-nivel" href="#casos" aria-disabled="true" tabindex="-1">Nivel 3 · Casos reales</a></li>
+          <li><a class="js-nivel" href="#empezar" aria-disabled="true" tabindex="-1">Nivel 4 · Cómo empezar</a></li>
+          <li><a class="js-nivel" href="#precio" aria-disabled="true" tabindex="-1">Inversión</a></li>
+          <li><a class="js-nivel" href="#faq" aria-disabled="true" tabindex="-1">Preguntas frecuentes</a></li>
+        </ul>
+        <p id="pieNota" class="pie-nota">Termina el video para abrir los niveles.</p>
+      </nav>
+
+      <div>
+        <h2 class="h pie-tit">Contacto</h2>
+        <ul>
+          <li><a class="js-wa" href="#" target="_blank" rel="noopener">WhatsApp · <span class="js-wa-num">escríbenos</span></a></li>
+          <li><a href="https://blockersgroup.com" target="_blank" rel="noopener">blockersgroup.com</a></li>
+          <li><a href="{{ route('curso') }}">Entrar al curso</a></li>
+        </ul>
+        <p class="pie-nota">Proyectos en Flandes, Tolima · Colombia</p>
+      </div>
+    </div>
+
+    <div class="pie-base">
+      <span>© {{ date('Y') }} Blockers Group · Growth Partner Inmobiliario</span>
+      <span>No es multinivel. No prometemos ganancias: tus resultados dependen de tu trabajo.</span>
+    </div>
   </div>
 </footer>
 
@@ -273,13 +361,25 @@ details[open] summary::after{content:"–"}
 
 <script>
 /* ===== CONFIGURACIÓN: cambia solo estas dos líneas ===== */
-var WHATSAPP = "57XXXXXXXXXX"; // número con indicativo, sin + ni espacios. Ej: 573001234567
+var WHATSAPP = "573224235467"; // número con indicativo, sin + ni espacios. Ej: 573001234567
 var MENSAJE  = "Hola, vi el video de Growth Partner Inmobiliario y quiero más información.";
 /* ======================================================= */
 
 (function () {
   var link = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(MENSAJE);
   document.querySelectorAll(".js-wa").forEach(function (a) { a.href = link; });
+
+  // El número que se ve en el pie sale de WHATSAPP, así solo hay que cambiarlo arriba.
+  var num = /^57\d{10}$/.test(WHATSAPP)
+    ? "+57 " + WHATSAPP.slice(2, 5) + " " + WHATSAPP.slice(5, 8) + " " + WHATSAPP.slice(8)
+    : "+" + WHATSAPP;
+  document.querySelectorAll(".js-wa-num").forEach(function (el) { el.textContent = num; });
+
+  // La barra de arriba gana sombra en cuanto la página baja.
+  var nav = document.getElementById("nav");
+  function sombra() { nav.classList.toggle("is-scrolled", window.scrollY > 4); }
+  window.addEventListener("scroll", sombra, { passive: true });
+  sombra();
 
   var KEY = "gp_video_visto";
   var v = document.getElementById("v1");
@@ -297,6 +397,11 @@ var MENSAJE  = "Hola, vi el video de Growth Partner Inmobiliario y quiero más i
     document.getElementById("unlockMsg").classList.remove("hidden");
     document.getElementById("locked").classList.add("hidden");
     document.getElementById("unlocked").classList.remove("hidden");
+    document.querySelectorAll(".js-nivel").forEach(function (a) {
+      a.removeAttribute("aria-disabled");
+      a.removeAttribute("tabindex");
+    });
+    document.getElementById("pieNota").classList.add("hidden");
     if (remember) { try { localStorage.setItem(KEY, "1"); } catch (e) {} }
   }
 

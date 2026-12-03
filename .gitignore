@@ -4,3 +4,19 @@
 __MACOSX/
 Thumbs.db
 desktop.ini
+
+# Laravel
+*.log
+.env
+.env.backup
+.env.production
+.phpunit.result.cache
+/.idea
+/.phpunit.cache
+/.vscode
+/auth.json
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/vendor

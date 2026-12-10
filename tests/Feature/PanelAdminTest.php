@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Support\Curso;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -137,6 +138,78 @@ class PanelAdminTest extends TestCase
         $this->get('/admin/usuarios?buscar=carlos')
             ->assertSee('Carlos Ruiz')
             ->assertDontSee('Ana Pérez');
+    }
+
+    public function test_la_ficha_muestra_el_avance_video_por_video(): void
+    {
+        $ana = User::factory()->conAcceso()->create(['name' => 'Ana Pérez']);
+        $this->travel(-2)->hours();
+        $ana->progresos()->create(['video' => '01', 'segundos' => 44, 'visto_at' => now()]);
+        $vistoEl = now()->format('d/m/Y');
+        $this->travelBack();
+        $ana->progresos()->create(['video' => '04', 'segundos' => 20]);
+        // Un video que ya no está en config/curso.php no cuenta
+        $ana->progresos()->create(['video' => '99', 'segundos' => 10, 'visto_at' => now()]);
+
+        $this->actingAs(User::factory()->admin()->create());
+        $total = Curso::total();
+
+        $this->get("/admin/usuarios/{$ana->id}")
+            ->assertOk()
+            ->assertSee('Ana Pérez')
+            ->assertSee("1 de {$total} videos terminados")
+            ->assertSee("Visto el {$vistoEl}")
+            ->assertSee('Va en 0:20')
+            ->assertSee('Sin empezar')
+            ->assertSeeInOrder(['Lo último que vio', 'Video 04 · Altos de Kamala 1', 'iba en 0:20 de 0:36'])
+            ->assertSee('Módulo 1 · Bienvenida')
+            ->assertDontSee('Video 99');
+    }
+
+    public function test_la_ficha_de_quien_nunca_entro(): void
+    {
+        $nuevo = User::factory()->unverified()->create();
+        $this->actingAs(User::factory()->admin()->create());
+
+        $this->get("/admin/usuarios/{$nuevo->id}")
+            ->assertOk()
+            ->assertSee('Nunca')
+            ->assertSee('Aún no ha entrado a la plataforma.')
+            ->assertSee('Sin acceso')
+            ->assertDontSee('Lo último que vio');
+    }
+
+    public function test_desde_la_ficha_se_da_acceso_y_vuelve_a_la_ficha(): void
+    {
+        $ana = User::factory()->create();
+        $this->actingAs(User::factory()->admin()->create());
+
+        $this->from("/admin/usuarios/{$ana->id}")
+            ->patch("/admin/usuarios/{$ana->id}/acceso")
+            ->assertRedirect("/admin/usuarios/{$ana->id}");
+
+        $this->assertTrue($ana->fresh()->tiene_acceso);
+    }
+
+    public function test_solo_el_administrador_ve_las_fichas(): void
+    {
+        $ana = User::factory()->create();
+
+        $this->get("/admin/usuarios/{$ana->id}")->assertRedirect('/login');
+        $this->actingAs(User::factory()->conAcceso()->create())
+            ->get("/admin/usuarios/{$ana->id}")->assertForbidden();
+    }
+
+    public function test_la_lista_enlaza_a_la_ficha_y_muestra_el_avance(): void
+    {
+        $ana = User::factory()->conAcceso()->create(['name' => 'Ana Pérez']);
+        $ana->progresos()->create(['video' => '01', 'segundos' => 44, 'visto_at' => now()]);
+        $ana->progresos()->create(['video' => '02', 'segundos' => 10]);
+        $this->actingAs(User::factory()->admin()->create());
+
+        $this->get('/admin/usuarios')
+            ->assertSee(route('admin.usuarios.show', $ana))
+            ->assertSee('1 de '.Curso::total().' videos');
     }
 
     public function test_el_comando_crea_el_primer_administrador(): void

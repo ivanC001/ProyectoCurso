@@ -11,7 +11,8 @@
 return [
 
     'boolean' => ':Attribute debe ser sí o no.',
-    'email' => ':Attribute no es válido.',
+    'confirmed' => 'Las contraseñas no coinciden.',
+    'email' => ':Attribute no es válido: revisa que esté bien escrito.',
     'max' => [
         'string' => ':Attribute no puede tener más de :max caracteres.',
     ],

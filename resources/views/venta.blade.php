@@ -81,8 +81,36 @@ details[open] summary::after{content:"–"}
   .nav-in{padding-top:12px;padding-bottom:12px}
   .brand{flex-direction:column!important;align-items:flex-start!important;gap:4px!important}
   .brand-tag{margin-left:0!important;font-size:12px!important}
+  /* «Inicia sesión» + «Escríbenos» junto al logo: botones más justos, y el logo no se encoge
+     (si se encoge, se deforma). */
+  .nav-in{gap:8px!important}
+  .brand{flex-shrink:0}
+  .brand img{height:26px!important}
+  .nav-acciones{gap:2px!important}
+  .nav-entrar{font-size:14px!important;padding:10px 8px!important}
+  .nav-acciones .js-wa{font-size:14px!important;padding:9px 12px!important}
   .price-box{padding:28px 20px!important}
   .price-card{padding:22px 18px!important}
+}
+/* Teléfonos de 320 px (y plegables más estrechos): «Inicia sesión» + «Escríbenos» no caben junto al
+   logo y la página se movía de lado. Márgenes de 16 px, logo y botones más justos y, si aun así no
+   caben, bajan a una segunda línea en vez de salirse. */
+@media (max-width:360px){
+  .wrap{padding-left:16px;padding-right:16px}
+  .nav-in{flex-wrap:wrap;row-gap:8px}
+  .brand img{height:22px!important}
+  .brand-tag{font-size:11px!important}
+  .nav-entrar{padding:10px 6px!important}
+  .nav-acciones .js-wa{padding:8px 10px!important}
+}
+/* Pantallas táctiles: los enlaces del pie medían 19 px de alto, difíciles de tocar con el dedo. */
+@media (pointer:coarse){
+  .pie ul{gap:0}
+  .pie ul a{display:inline-block;padding:9px 0}
+}
+/* Quien pidió menos movimiento en su teléfono salta a cada sección sin desplazamiento animado. */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
 }
 </style>
 </head>
@@ -94,9 +122,9 @@ details[open] summary::after{content:"–"}
       <img src="{{ asset('assets/img/marca/logo-blockers.png') }}" alt="Blockers" style="height:30px;width:auto;display:block">
       <span class="brand-tag" style="font-weight:600;font-size:14px;color:#D4E157;margin-left:4px;white-space:nowrap">Growth Partner</span>
     </a>
-    <div style="display:flex;align-items:center;gap:6px">
+    <div class="nav-acciones" style="display:flex;align-items:center;gap:6px">
       {{-- Para quien ya tiene cuenta: sin sesión lleva al login, con sesión directo al curso. --}}
-      <a href="{{ route('curso') }}" style="color:#C9C9D6;text-decoration:none;font-size:15px;font-weight:600;padding:10px 10px;white-space:nowrap">Entrar</a>
+      <a class="nav-entrar" href="{{ route('curso') }}" style="color:#C9C9D6;text-decoration:none;font-size:15px;font-weight:600;padding:10px 10px;white-space:nowrap">{{ auth()->check() ? 'Ir al curso' : 'Inicia sesión' }}</a>
       <a class="js-wa" href="#" target="_blank" rel="noopener" style="color:#F5F5F0;text-decoration:none;font-size:15px;font-weight:600;border:1px solid #4B4B7A;padding:10px 16px;border-radius:12px;white-space:nowrap">Escríbenos</a>
     </div>
   </div>
@@ -380,6 +408,15 @@ var MENSAJE  = "Hola, vi el video de Growth Partner Inmobiliario y quiero más i
   function sombra() { nav.classList.toggle("is-scrolled", window.scrollY > 4); }
   window.addEventListener("scroll", sombra, { passive: true });
   sombra();
+
+  // Al saltar a una sección, la barra no tapa su título: el margen es el alto real de la barra,
+  // que en teléfonos de 320 px ocupa dos líneas. Se recalcula cuando la barra puede cambiar de
+  // alto: al girar el teléfono y cuando termina de cargar la tipografía.
+  function margenSaltos() { document.documentElement.style.scrollPaddingTop = (nav.offsetHeight + 4) + "px"; }
+  margenSaltos();
+  window.addEventListener("resize", margenSaltos);
+  window.addEventListener("load", margenSaltos);
+  if (document.fonts) document.fonts.ready.then(margenSaltos);
 
   var KEY = "gp_video_visto";
   var v = document.getElementById("v1");

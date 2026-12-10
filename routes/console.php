@@ -24,6 +24,8 @@ Artisan::command('curso:admin', function () {
             return 1;
         }
 
+        // Quien da el permiso responde por ese correo: no necesita confirmarse.
+        $usuario->email_verified_at ??= now();
         $usuario->forceFill(['es_admin' => true, 'tiene_acceso' => true])->save();
         $this->info("Listo: {$email} ya entra al panel en /admin.");
 
@@ -43,7 +45,7 @@ Artisan::command('curso:admin', function () {
         'password' => $clave,
         'tiene_acceso' => true,
         'es_admin' => true,
-    ]);
+    ])->markEmailAsVerified();
 
     $this->info("Listo: entra con {$email} y gestiona a las personas en /admin.");
 

@@ -33,7 +33,15 @@ class AccesoCursoTest extends TestCase
 
     public function test_la_pagina_de_venta_es_publica(): void
     {
-        $this->get('/')->assertOk()->assertSee('Growth Partner');
+        $this->get('/')->assertOk()->assertSee('Growth Partner')->assertSee('>Inicia sesión</a>', false);
+    }
+
+    public function test_con_sesion_la_venta_lleva_al_curso(): void
+    {
+        $this->actingAs(User::factory()->conAcceso()->create())
+            ->get('/')->assertOk()
+            ->assertSee('>Ir al curso</a>', false)
+            ->assertDontSee('>Inicia sesión</a>', false);
     }
 
     public function test_la_direccion_antigua_de_la_venta_lleva_a_la_portada(): void
@@ -89,12 +97,37 @@ class AccesoCursoTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_cuenta_sin_acceso_ve_el_aviso_y_no_los_videos(): void
+    public function test_sin_acceso_ve_el_primer_video_y_el_resto_bloqueado(): void
     {
         $this->actingAs(User::factory()->create());
 
-        $this->get('/curso')->assertForbidden()->assertSee('aún no tiene acceso');
-        $this->get('/video/01')->assertForbidden();
+        $respuesta = $this->get('/curso')->assertOk()
+            ->assertSee('Contenido del curso')
+            ->assertSee('Solicita al administrador el acceso al curso completo')
+            ->assertSee('Este video es parte del curso completo');
+
+        // En la lista van los 26, pero solo el primero trae la dirección del video.
+        $videos = collect($respuesta->viewData('modulos'))->pluck('videos')->flatten(1);
+        $this->assertCount(26, $videos);
+        $this->assertSame(['01'], $videos->where('bloqueado', false)->pluck('id')->all());
+        $this->assertNull($videos->firstWhere('id', '02')['src']);
+
+        $this->get('/video/01')->assertOk();
+        $this->post('/progreso/01', ['segundos' => 10])->assertNoContent();
+
+        // El resto no se entrega aunque se pida a mano.
+        $this->get('/video/02')->assertForbidden();
+        $this->get('/video/22')->assertForbidden();
+        $this->post('/progreso/02', ['segundos' => 10])->assertForbidden();
+    }
+
+    public function test_con_acceso_no_ve_el_aviso_ni_candados(): void
+    {
+        $this->actingAs(User::factory()->conAcceso()->create());
+
+        $this->get('/curso')->assertOk()
+            ->assertDontSee('Solicita al administrador el acceso al curso completo')
+            ->assertDontSee('"bloqueado":true', false);
     }
 
     public function test_con_acceso_ve_el_reproductor_y_el_video(): void
@@ -145,12 +178,16 @@ class AccesoCursoTest extends TestCase
 
     public function test_quitar_el_acceso_corta_los_videos_al_momento(): void
     {
+        File::ensureDirectoryExists($this->carpeta.'/Modulo 1 - Bienvenida');
+        File::put($this->carpeta.'/Modulo 1 - Bienvenida/Video 02 - Qué necesitas para tomar este curso.mp4', str_repeat('x', 1000));
         $usuario = User::factory()->conAcceso()->create();
-        $this->actingAs($usuario)->get('/video/01')->assertOk();
+        $this->actingAs($usuario)->get('/video/02')->assertOk();
 
         $usuario->update(['tiene_acceso' => false]);
 
-        $this->actingAs($usuario->fresh())->get('/video/01')->assertForbidden();
+        // Se queda solo con el de muestra.
+        $this->actingAs($usuario->fresh())->get('/video/02')->assertForbidden();
+        $this->get('/video/01')->assertOk();
     }
 
     public function test_el_administrador_siempre_ve_el_curso(): void

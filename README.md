@@ -6,21 +6,46 @@ Curso en vídeo (voz de Horacio) y la página de venta que lo ofrece, sobre Lara
 |---|---|---|
 | `/` | La página de venta (portada del sitio) | Cualquiera |
 | `/curso` | El reproductor del curso | Quien tiene cuenta **y** acceso |
-| `/login` | Entrar (enlace «Entrar» en la cabecera de la venta) | — |
-| `/admin` | El panel: quién tiene cuenta y quién ve el curso | Solo administradores |
+| `/login` | Entrar (enlace «Inicia sesión» en la cabecera de la venta) | — |
+| `/registro` | Crear cuenta, con correo o con Google | Cualquiera |
+| `/recuperar` | «¿Olvidaste tu contraseña?» | — |
+| `/admin` | El panel: quién tiene cuenta, quién ve el curso y cuánto lleva cada uno | Solo administradores |
 
 `/web`, donde estaba antes la página de venta, redirige a `/` para que no se rompan los enlaces ya
 compartidos.
 
 ## Cómo funciona el acceso
 
-No hay registro público: las cuentas las crea un administrador desde `/admin` (lo normal, cuando la
-persona ya se inscribió). En el panel:
+Hay dos formas de tener cuenta, y en las dos **tener cuenta no es lo mismo que ver el curso**: con
+cuenta se ve el primer video; el curso completo lo da el administrador con el interruptor del panel,
+cuando la persona se inscribe.
+
+**Registro abierto** (`/registro`):
+
+- **Con correo y contraseña.** Se comprueba que el correo esté bien escrito y que su dominio exista.
+  No se manda enlace de confirmación: la cuenta queda lista al momento.
+- **Con Google** («Continuar con Google» / «Regístrate con Google»). Si ya había una cuenta con ese
+  correo, se vincula a ella. Como el registro con contraseña no comprueba que el correo sea de quien lo
+  escribe (y Google sí), al vincularla se le quita esa contraseña: así, quien registró un correo ajeno
+  pierde la entrada. Las cuentas creadas por el administrador conservan la suya.
+- Sin acceso, la persona entra al reproductor y puede ver **el primer video**. Los demás salen en la
+  lista con candado, y arriba un aviso: «Solicita al administrador el acceso al curso completo», con un
+  botón de WhatsApp que ya lleva su correo en el mensaje. Qué videos se ven sin acceso se cambia en
+  `config/curso.php` → `libres`.
+- **¿Olvidaste tu contraseña?** (`/recuperar`) manda un enlace para elegir una nueva. También sirve a
+  quien entró con Google y quiere poder entrar con contraseña.
+
+**Creadas por el administrador** desde `/admin` (las de siempre).
+
+En el panel, cada persona lleva una etiqueta **Google** si entra con Google. Además:
 
 - **Añadir persona**: nombre, correo y contraseña (el botón «Generar» inventa una fácil de dictar).
-  Hay que enviársela a la persona; el sistema no manda correos.
+  Hay que enviársela a la persona: esta acción no manda correo.
 - **El interruptor «Ve el curso»** da o quita el acceso con un clic. Quitarlo corta los vídeos al
-  momento, aunque la persona tenga la sesión abierta: quien no tiene acceso ve un aviso en vez del curso.
+  momento, aunque la persona tenga la sesión abierta: vuelve a ver solo el primero, con el resto bloqueado.
+- **La columna «Avance»** dice cuántos videos terminó cada uno. Al hacer clic en el nombre se abre su
+  **ficha**: el avance video por video (visto, a medias o sin empezar), lo último que vio, cuándo entró
+  por última vez, cuántas veces inició sesión y cómo entra (Google o contraseña).
 - **Editar**: cambiar nombre, correo, contraseña o permisos. Cambiar la contraseña saca a esa persona
   de todos los dispositivos donde tenía la sesión abierta (útil si compartió su clave).
 - **Administrador**: entra al panel y siempre ve el curso. Nadie puede quitarse ese permiso a sí mismo
@@ -87,6 +112,51 @@ php artisan serve
 y abrir la dirección que indique (http://localhost:8000, o el siguiente puerto si ese está ocupado).
 
 No hay nada que compilar: las páginas llevan su CSS dentro y no usan npm ni Vite.
+
+## Los correos (cambiar la contraseña)
+
+La plataforma solo manda un correo: el de «¿Olvidaste tu contraseña?». Con `MAIL_MAILER=log` (como
+viene) **no sale**: se escribe en `storage/logs/laravel.log`, y de ahí se puede copiar el enlace para
+probar en el ordenador. En la VPS hace falta un servidor de correo de verdad para que la gente pueda
+recuperar su contraseña. Por ejemplo, con una cuenta de Gmail y una
+[contraseña de aplicación](https://myaccount.google.com/apppasswords) (pide tener la verificación en
+dos pasos activada):
+
+```ini
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=<la cuenta de Gmail>
+MAIL_PASSWORD=<la contraseña de aplicación, 16 letras>
+MAIL_FROM_ADDRESS=<la misma cuenta>
+MAIL_FROM_NAME="Curso Growth Partner"
+```
+
+Gmail sirve para empezar (unos cientos de correos al día). Si crece, un servicio como Resend, Brevo o
+Amazon SES llega mejor a la bandeja de entrada.
+
+## Entrar con Google
+
+El botón «Continuar con Google» solo aparece cuando están `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`
+en el `.env`. Para conseguirlos, en [Google Cloud Console](https://console.cloud.google.com/apis/credentials):
+
+1. Crea un proyecto y configura la *pantalla de consentimiento* (tipo «Externo», nombre «Curso Growth
+   Partner», tu correo de contacto). Mientras esté en modo «Prueba», solo entran los correos que pongas
+   como usuarios de prueba: publícala cuando funcione.
+2. *Crear credenciales → ID de cliente de OAuth → Aplicación web*.
+3. En **URIs de redireccionamiento autorizados** pon `https://blockersgroup.com/api/auth/google/callback`
+   y, para probar en el ordenador, `http://localhost:8000/api/auth/google/callback`. La app arma la
+   vuelta con `APP_URL`, así que esa variable tiene que ser exactamente `https://blockersgroup.com` en
+   la VPS y `http://localhost:8000` en el ordenador. Si alguien abre el sitio con otra dirección
+   (`127.0.0.1`, `www.`…), al pulsar el botón de Google pasa primero a la de `APP_URL`.
+4. Copia el ID y el secreto al `.env`:
+
+```ini
+GOOGLE_CLIENT_ID=<...>.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=<...>
+```
+
+El secreto va solo en el `.env`, nunca en git: el repositorio es público.
 
 ## En la VPS (el sitio de verdad)
 
@@ -172,10 +242,14 @@ ProyectoCurso/
 ├── app/
 │   ├── Http/Controllers/
 │   │   ├── AuthController.php           Entrar y salir (5 intentos fallidos → un minuto de espera)
+│   │   ├── RegistroController.php       Crear cuenta con correo y contraseña
+│   │   ├── VerificacionController.php   Confirmar el correo (aviso, enlace, reenvío)
+│   │   ├── ClaveController.php          «¿Olvidaste tu contraseña?»
+│   │   ├── GoogleController.php         «Continuar con Google»
 │   │   ├── CursoController.php          El reproductor y la entrega de los vídeos
 │   │   └── Admin/UsuarioController.php  El panel de personas
 │   ├── Models/User.php                  tiene_acceso, es_admin
-│   └── Providers/AppServiceProvider.php Los permisos «ver-curso» y «administrar»
+│   └── Providers/AppServiceProvider.php Los permisos «ver-video» y «administrar»
 ├── config/curso.php                     La lista de módulos y vídeos
 ├── curso/                               Los 26 vídeos, por módulo (fuera de public/)
 │   └── Versiones anteriores/            4 vídeos sustituidos (no se sirven)
@@ -187,14 +261,13 @@ ProyectoCurso/
 ├── resources/views/
 │   ├── venta.blade.php                  La página de venta
 │   ├── curso.blade.php                  El reproductor
-│   ├── auth/login.blade.php
-│   ├── sin-acceso.blade.php             Lo que ve una cuenta sin acceso
-│   ├── admin/usuarios/                  La lista y el formulario del panel
+│   ├── auth/                            Entrar, registro, recuperar contraseña
+│   ├── admin/usuarios/                  La lista, la ficha de cada persona y el formulario
 │   └── errors/                          403, 404 y 419 en español
 ├── routes/
 │   ├── web.php                          Todas las direcciones
 │   └── console.php                      El comando curso:admin
-├── tests/Feature/                       Pruebas del acceso y del panel
+├── tests/Feature/                       Pruebas del acceso, del panel y del registro
 └── _respaldo/growth-partner-web.zip     La página de venta tal como llegó
 ```
 

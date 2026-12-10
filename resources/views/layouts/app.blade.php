@@ -14,7 +14,7 @@
 *{box-sizing:border-box}
 /* Sin esto, cualquier regla con display le gana al atributo hidden. */
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
 .h{font-family:'Plus Jakarta Sans',Inter,sans-serif}
 a{color:inherit}
 button,input{font:inherit;color:inherit}
@@ -56,6 +56,16 @@ header.sitio{background:var(--panel);border-bottom:1px solid var(--line)}
 .aviso.ok{background:rgba(46,158,155,.14);border-color:var(--teal)}
 .aviso.mal{background:rgba(255,138,128,.1);border-color:var(--rojo)}
 
+/* Registro y login: Google, el separador «o» y los enlaces de ayuda */
+.btn.google{background:#fff;border-color:#fff;color:#1F1F1F;gap:12px}
+.btn.google:hover{filter:brightness(.96);border-color:#fff}
+.btn.google svg{flex:0 0 auto}
+.separador{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}
+.separador::before,.separador::after{content:"";flex:1 1 auto;height:1px;background:var(--line)}
+.fila-label{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.fila-label a{font-size:13px;color:var(--lime);text-decoration:none}
+.fila-label a:hover{text-decoration:underline}
+
 /* Páginas centradas: login y avisos */
 .centro{flex:1 0 auto;display:flex;align-items:center;justify-content:center;padding:40px 16px}
 .tarjeta{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:32px 28px;display:flex;flex-direction:column;gap:22px}
@@ -68,6 +78,12 @@ header.sitio{background:var(--panel);border-bottom:1px solid var(--line)}
   .top{padding:12px 16px}
   .brand span{font-size:12px}
   .tarjeta{padding:26px 20px}
+}
+/* Pantallas táctiles: botones y enlaces de al menos ~40 px de alto para tocarlos sin fallar. */
+@media (pointer:coarse){
+  .ext{padding:11px 14px}
+  .btn.chico{min-height:40px}
+  .fila-label a{display:inline-block;padding:10px 0}
 }
 </style>
 @stack('estilos')
@@ -101,6 +117,24 @@ header.sitio{background:var(--panel);border-bottom:1px solid var(--line)}
 
 @yield('contenido')
 
+<script>
+// Formularios con data-enviando: un segundo clic mientras el servidor responde los mandaría otra
+// vez (al registrarse, eso daba «ya hay una cuenta con ese correo» o «demasiados intentos»).
+document.querySelectorAll("form[data-enviando]").forEach(function (f) {
+  var boton = f.querySelector('button[type="submit"]');
+  var texto = boton ? boton.textContent : "";
+  f.addEventListener("submit", function (e) {
+    if (f.dataset.enviado) { e.preventDefault(); return; }
+    f.dataset.enviado = "1";
+    if (boton) { boton.textContent = f.dataset.enviando; boton.setAttribute("aria-disabled", "true"); boton.style.opacity = ".7"; }
+  });
+  // Al volver con «Atrás», el navegador puede mostrar la página tal como quedó: se reactiva.
+  window.addEventListener("pageshow", function () {
+    delete f.dataset.enviado;
+    if (boton) { boton.textContent = texto; boton.removeAttribute("aria-disabled"); boton.style.opacity = ""; }
+  });
+});
+</script>
 @stack('scripts')
 </body>
 </html>

@@ -7,7 +7,6 @@ use App\Models\User;
 use App\Support\Curso;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -86,6 +85,8 @@ class UsuarioController extends Controller
             'tiene_acceso' => $request->boolean('tiene_acceso'),
             'es_admin' => $request->boolean('es_admin'),
         ]);
+        // El administrador conoce a la persona: su correo no necesita confirmarse.
+        $usuario->markEmailAsVerified();
 
         return redirect()->route('admin.usuarios.index')->with('ok',
             "Cuenta creada para {$usuario->name}. Envíale su correo y la contraseña que pusiste.");
@@ -118,7 +119,7 @@ class UsuarioController extends Controller
 
         if ($cambioClave) {
             // Si alguien más conocía la contraseña anterior, deja de estar dentro.
-            $this->cerrarSesiones($usuario);
+            $usuario->cerrarSesiones();
         }
 
         return redirect()->route('admin.usuarios.index')->with('ok', "Se guardaron los cambios de {$usuario->name}.");
@@ -142,7 +143,7 @@ class UsuarioController extends Controller
             return back()->withErrors(['usuario' => 'No puedes eliminar tu propia cuenta.']);
         }
 
-        $this->cerrarSesiones($usuario);
+        $usuario->cerrarSesiones();
         $usuario->delete();
 
         return redirect()->route('admin.usuarios.index')->with('ok', "Se eliminó la cuenta de {$usuario->name}.");
@@ -162,22 +163,5 @@ class UsuarioController extends Controller
             'tiene_acceso' => ['boolean'],
             'es_admin' => ['boolean'],
         ]);
-    }
-
-    /**
-     * Saca a la persona de todos los dispositivos donde tenga la sesión abierta
-     * (menos de esta, si es uno mismo quien se cambia la contraseña).
-     */
-    private function cerrarSesiones(User $usuario): void
-    {
-        $usuario->setRememberToken(Str::random(60));
-        $usuario->save();
-
-        if (config('session.driver') === 'database') {
-            DB::table(config('session.table', 'sessions'))
-                ->where('user_id', $usuario->getKey())
-                ->where('id', '!=', session()->getId())
-                ->delete();
-        }
     }
 }

@@ -38,6 +38,16 @@ class Curso
         return array_keys(self::videos());
     }
 
+    /**
+     * Los videos que se ven sin acceso al curso (config/curso.php → libres).
+     *
+     * @return list<string>
+     */
+    public static function libres(): array
+    {
+        return array_values(array_intersect(config('curso.libres', []), self::ids()));
+    }
+
     public static function total(): int
     {
         return count(self::videos());

@@ -58,6 +58,12 @@ return [
     ],
 
     /*
+    | Los videos que ve cualquier cuenta, aunque el administrador aún no le haya dado acceso al
+    | curso: la clase de muestra. El resto sale en la lista con candado.
+    */
+    'libres' => ['01'],
+
+    /*
     | La cuenta de administrador que crea `php artisan db:seed`. Los datos viven solo en el
     | .env (que no se sube a git): el repositorio es público y la contraseña no puede estar en él.
     */
@@ -66,5 +72,16 @@ return [
         'email' => env('ADMIN_EMAIL'),
         'password' => env('ADMIN_PASSWORD'),
     ],
+
+    /*
+    | Registro abierto. Al registrarse se comprueba que el dominio del correo exista de verdad
+    | (que tenga dónde recibir correo), además de mandar el enlace de confirmación.
+    */
+    'registro' => [
+        'validar_dominio' => env('VALIDAR_DOMINIO_CORREO', true),
+    ],
+
+    // WhatsApp del equipo (con indicativo, sin + ni espacios): el botón de «activa tu acceso».
+    'whatsapp' => env('WHATSAPP', '573224235467'),
 
 ];

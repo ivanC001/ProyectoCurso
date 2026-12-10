@@ -37,6 +37,7 @@
         <tr>
           <th scope="col">Persona</th>
           <th scope="col">Ve el curso</th>
+          <th scope="col">Avance</th>
           <th scope="col">Alta</th>
           <th scope="col"><span class="oculto">Acciones</span></th>
         </tr>
@@ -46,9 +47,10 @@
           <tr>
             <td data-col="Persona">
               <div class="persona">
-                <strong>{{ $usuario->name }}</strong>
+                <a class="nombre" href="{{ route('admin.usuarios.show', $usuario) }}" title="Ver su avance y su cuenta"><strong>{{ $usuario->name }}</strong></a>
                 @if ($usuario->es_admin)<span class="etiqueta">Admin</span>@endif
                 @if ($usuario->is(auth()->user()))<span class="etiqueta tu">Tú</span>@endif
+                @if ($usuario->usaGoogle())<span class="etiqueta tu" title="Entra con su cuenta de Google">Google</span>@endif
               </div>
               <div class="correo">{{ $usuario->email }}</div>
             </td>
@@ -67,6 +69,13 @@
                   </button>
                 </form>
               @endif
+            </td>
+            <td data-col="Avance">
+              @php $pct = $totalVideos > 0 ? (int) round($usuario->vistos / $totalVideos * 100) : 0; @endphp
+              <div class="avance">
+                <span>{{ $usuario->vistos }} de {{ $totalVideos }} videos</span>
+                <span class="barra" role="progressbar" aria-label="Avance de {{ $usuario->name }}" aria-valuemin="0" aria-valuemax="{{ $totalVideos }}" aria-valuenow="{{ $usuario->vistos }}"><span style="width:{{ $pct }}%"></span></span>
+              </div>
             </td>
             <td data-col="Alta" class="fecha">{{ $usuario->created_at?->format('d/m/Y') }}</td>
             <td class="acciones-fila">

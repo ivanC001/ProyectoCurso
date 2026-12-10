@@ -34,6 +34,8 @@ class DatabaseSeeder extends Seeder
             $usuario->password = $admin['password'];
         }
 
+        // El correo del administrador se da por bueno: no pasa por la confirmación.
+        $usuario->email_verified_at ??= now();
         $usuario->forceFill(['es_admin' => true, 'tiene_acceso' => true])->save();
 
         $this->command?->info(($usuario->wasRecentlyCreated ? 'Creado' : 'Ya existía').": {$email} es administrador.");

@@ -35,4 +35,15 @@ return [
         ],
     ],
 
+    // «Continuar con Google». Sin client_id y client_secret el botón no aparece.
+    // La dirección de vuelta es APP_URL + /api/auth/google/callback: en el ordenador
+    // http://localhost:8000/api/auth/google/callback y en la VPS
+    // https://blockersgroup.com/api/auth/google/callback. Las dos tienen que estar en Google Cloud
+    // Console. GOOGLE_REDIRECT_URI solo hace falta para forzar otra.
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI'),
+    ],
+
 ];

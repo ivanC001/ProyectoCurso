@@ -31,22 +31,73 @@ aside{background:var(--panel);border:1px solid var(--line);border-radius:18px;ov
 .t{flex:1 1 auto;min-width:0;font-size:14px;line-height:1.35}
 .d{flex:0 0 auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:2px}
 
+/* Sin acceso al curso: el aviso de arriba, los videos con candado y lo que sale en su lugar */
+.franja{grid-column:1/-1}
+.alerta{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;background:rgba(212,225,87,.08);border:1px solid rgba(212,225,87,.5);border-radius:16px;padding:16px 20px}
+.alerta-texto{display:flex;gap:14px;align-items:flex-start;flex:1 1 340px;min-width:0}
+.alerta-texto svg{flex:0 0 auto;color:var(--lime);margin-top:1px}
+.alerta strong{display:block;font-size:16px;line-height:1.35}
+.alerta p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+.bloqueo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;aspect-ratio:16/9;background:radial-gradient(circle at 50% 35%,#26264d,#0d0d1f 70%)}
+.bloqueo svg{color:var(--lime)}
+.bloqueo strong{font-size:clamp(16px,2vw,20px);line-height:1.3}
+.bloqueo p{margin:0 0 4px;color:var(--muted);font-size:14px;line-height:1.5;max-width:420px}
+.item.locked .t{color:var(--muted)}
+.item.locked .num{background:none;border:1px solid var(--line2)}
+.item.locked[aria-current="true"] .num{background:var(--line2);color:var(--text);border-color:var(--line2)}
+.item.locked .d{display:flex;align-items:center;gap:5px}
+
 @media (max-width:900px){
   main{grid-template-columns:minmax(0,1fr)}
   aside{position:static;max-height:none}
 }
 @media (max-width:480px){
   main{padding:16px 16px 48px}
+  .alerta{padding:14px 16px}
+  .alerta .btn{width:100%}
+  .bloqueo{padding:16px}
+  .bloqueo p{font-size:13px}
 }
 </style>
 @endpush
 
+@php
+  $candado = '<svg width="%1$d" height="%1$d" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+  $whatsapp = 'https://wa.me/'.config('curso.whatsapp').'?text='.rawurlencode(
+    'Hola, tengo mi cuenta del curso Growth Partner con el correo '.auth()->user()->email.' y quiero solicitar el acceso al curso completo.');
+@endphp
+
 @section('contenido')
 <main>
+  @if (session('ok'))
+    <div class="aviso ok franja" role="status">{{ session('ok') }}</div>
+  @endif
+
+  @unless ($completo)
+    <div class="alerta">
+      <div class="alerta-texto">
+        {!! sprintf($candado, 22) !!}
+        <div>
+          <strong>Solicita al administrador el acceso al curso completo</strong>
+          <p>Por ahora puedes ver el primer video. Los demás se desbloquean cuando el administrador active tu acceso.</p>
+        </div>
+      </div>
+      <a class="btn primary" href="{{ $whatsapp }}" target="_blank" rel="noopener">Solicitar acceso por WhatsApp</a>
+    </div>
+  @endunless
+
   <section class="player" aria-label="Reproductor">
     <div class="frame">
       <video id="video" controls controlslist="nodownload" playsinline preload="metadata"></video>
       <div id="fail" class="fail" hidden>No se pudo cargar este video. Vuelve a cargar la página: si tu sesión caducó, te pedirá entrar de nuevo.</div>
+      @unless ($completo)
+        <div id="bloqueo" class="bloqueo" hidden>
+          {!! sprintf($candado, 32) !!}
+          <strong>Este video es parte del curso completo</strong>
+          <p>Solicita al administrador el acceso al curso completo para verlo.</p>
+          <a class="btn primary" href="{{ $whatsapp }}" target="_blank" rel="noopener">Solicitar acceso por WhatsApp</a>
+        </div>
+      @endunless
     </div>
     <div class="meta">
       <span id="kicker" class="kicker"></span>
@@ -78,17 +129,20 @@ var MODULOS = @json($modulos);
 var VISTOS_SERVIDOR = @json($vistos);
 var PROGRESO_URL = @json(route('progreso', '__ID__'));
 var TOKEN = @json(csrf_token());
+// El candado de la lista (los videos que aún no puede ver quien no tiene acceso al curso).
+var CANDADO = @json(sprintf($candado, 13));
 
 (function () {
   var LISTA = [];
   MODULOS.forEach(function (m, mi) {
     m.videos.forEach(function (v) {
-      LISTA.push({ id: v.id, titulo: v.titulo, dur: v.dur, modulo: mi + 1, moduloNombre: m.nombre, src: v.src });
+      LISTA.push({ id: v.id, titulo: v.titulo, dur: v.dur, modulo: mi + 1, moduloNombre: m.nombre, src: v.src, bloqueado: v.bloqueado });
     });
   });
 
   var video = document.getElementById("video");
   var fail = document.getElementById("fail");
+  var bloqueo = document.getElementById("bloqueo");
   var list = document.getElementById("list");
   var prev = document.getElementById("prev");
   var next = document.getElementById("next");
@@ -120,15 +174,17 @@ var TOKEN = @json(csrf_token());
   // Lo que se vio antes de que existiera el seguimiento (o en un navegador que el servidor no
   // conocía) se le cuenta también, para que el panel no lo enseñe como pendiente.
   var enServidor = {};
+  var bloqueados = {};
+  LISTA.forEach(function (v) { if (v.bloqueado) bloqueados[v.id] = true; });
   VISTOS_SERVIDOR.forEach(function (id) { enServidor[id] = true; });
-  Object.keys(vistos).forEach(function (id) { if (!enServidor[id]) enviar(id, 0, true); });
+  Object.keys(vistos).forEach(function (id) { if (!enServidor[id] && !bloqueados[id]) enviar(id, 0, true); });
   VISTOS_SERVIDOR.forEach(function (id) { vistos[id] = true; });
   guardar("curso_vistos", JSON.stringify(Object.keys(vistos)));
 
   var lejos = {};    // id → segundo más lejano al que llegó en esta visita
   var enviado = {};  // id → último segundo que ya se mandó
   function avisar(i, completo, alSalir) {
-    if (i < 0) return;
+    if (i < 0 || LISTA[i].bloqueado) return;
     var id = LISTA[i].id;
     var seg = Math.floor(lejos[id] || 0);
     if (!completo && seg <= (id in enviado ? enviado[id] : -1)) return;
@@ -152,6 +208,11 @@ var TOKEN = @json(csrf_token());
       b.children[0].textContent = v.id;
       b.children[1].textContent = v.titulo;
       b.children[2].textContent = v.dur;
+      if (v.bloqueado) {
+        b.classList.add("locked");
+        b.children[2].insertAdjacentHTML("afterbegin", CANDADO);
+        b.setAttribute("aria-label", "Video " + v.id + ": " + v.titulo + " (bloqueado: pide el acceso al curso completo)");
+      }
       b.addEventListener("click", function () {
         elegir(i, true);
         if (window.matchMedia("(max-width: 900px)").matches) {
@@ -191,18 +252,38 @@ var TOKEN = @json(csrf_token());
       avisar(actual);  // hasta dónde llegó en el que deja
       actual = i;
       fail.hidden = true;
-      video.src = v.src;
+      if (v.bloqueado) {
+        // En su lugar, el recuadro con el candado y el botón para pedir el acceso.
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+        video.hidden = true;
+        bloqueo.hidden = false;
+      } else {
+        if (bloqueo) bloqueo.hidden = true;
+        video.hidden = false;
+        video.src = v.src;
+        guardar("curso_ultimo", v.id);
+      }
       document.getElementById("kicker").textContent = "Módulo " + v.modulo + " · " + v.moduloNombre;
       document.getElementById("title").textContent = "Video " + v.id + " · " + v.titulo;
       document.title = "Video " + v.id + " · " + v.titulo + " · Curso Growth Partner";
       botones.forEach(function (b, j) { b.setAttribute("aria-current", j === i ? "true" : "false"); });
       prev.disabled = i === 0;
       next.disabled = i === LISTA.length - 1;
-      guardar("curso_ultimo", v.id);
       if (history.replaceState) history.replaceState(null, "", "#video-" + v.id);
-      if (window.matchMedia("(min-width: 901px)").matches) botones[i].scrollIntoView({ block: "nearest" });
+      // En escritorio la lista tiene su propio scroll: se mueve solo la lista para que se vea el
+      // video elegido. (scrollIntoView movía también la página entera.)
+      if (window.matchMedia("(min-width: 901px)").matches) {
+        var caja = list.getBoundingClientRect(), fila = botones[i].getBoundingClientRect();
+        // Si es el primero de su módulo, que se vea también el título del módulo.
+        var anterior = botones[i].previousElementSibling;
+        var arriba = anterior && anterior.tagName === "H2" ? botones[i].parentNode.getBoundingClientRect().top : fila.top;
+        if (arriba < caja.top) list.scrollTop -= caja.top - arriba;
+        else if (fila.bottom > caja.bottom) list.scrollTop += fila.bottom - caja.bottom;
+      }
     }
-    if (reproducir) { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
+    if (reproducir && !v.bloqueado) { var p = video.play(); if (p && p.catch) p.catch(function () {}); }
   }
 
   function indicePorId(id) {
@@ -213,6 +294,7 @@ var TOKEN = @json(csrf_token());
   prev.addEventListener("click", function () { elegir(actual - 1, true); });
   next.addEventListener("click", function () { elegir(actual + 1, true); });
   video.addEventListener("timeupdate", function () {
+    if (LISTA[actual].bloqueado) return;
     var id = LISTA[actual].id;
     lejos[id] = Math.max(lejos[id] || 0, video.currentTime);
     if (video.duration && video.currentTime / video.duration >= 0.9) marcarVisto(actual);
@@ -229,7 +311,7 @@ var TOKEN = @json(csrf_token());
     marcarVisto(actual);
     if (actual < LISTA.length - 1) elegir(actual + 1, true);
   });
-  video.addEventListener("error", function () { fail.hidden = false; });
+  video.addEventListener("error", function () { if (!LISTA[actual].bloqueado) fail.hidden = false; });
   window.addEventListener("hashchange", function () {
     var i = indicePorId(location.hash.replace("#video-", ""));
     if (i >= 0) elegir(i, false);
@@ -238,7 +320,13 @@ var TOKEN = @json(csrf_token());
   pintarProgreso();
   var inicio = indicePorId(location.hash.replace("#video-", ""));
   if (inicio < 0) inicio = indicePorId(leer("curso_ultimo"));
-  elegir(inicio < 0 ? 0 : inicio, false);
+  // Sin acceso, se abre en el primer video que sí puede ver (aunque otra cuenta de este
+  // navegador se hubiera quedado en uno bloqueado).
+  if (inicio < 0 || (LISTA[inicio].bloqueado && !location.hash)) {
+    inicio = 0;
+    for (var k = 0; k < LISTA.length; k++) if (!LISTA[k].bloqueado) { inicio = k; break; }
+  }
+  elegir(inicio, false);
 })();
 </script>
 @endpush

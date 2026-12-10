@@ -14,28 +14,33 @@ class CursoController extends Controller
     private const TROZO = 512 * 1024;
 
     /**
-     * El reproductor. Quien tiene cuenta pero aún no tiene acceso ve un aviso en su lugar.
+     * El reproductor. Quien aún no tiene acceso ve el curso entero en la lista, pero solo puede
+     * reproducir los videos de muestra: el resto sale con candado y un aviso para pedir el acceso.
      */
-    public function index(Request $request): View|Response
+    public function index(Request $request): View
     {
-        if (! $request->user()->puedeVerCurso()) {
-            return response()->view('sin-acceso', status: 403);
-        }
+        $completo = $request->user()->puedeVerCurso();
+        $libres = Curso::libres();
 
         $modulos = array_map(fn (array $modulo) => [
             'nombre' => $modulo['nombre'],
-            'videos' => array_map(fn (array $video) => [
-                'id' => $video[0],
-                'titulo' => $video[1],
-                'dur' => $video[2],
-                'src' => route('video', $video[0]),
-            ], $modulo['videos']),
+            'videos' => array_map(function (array $video) use ($completo, $libres) {
+                $bloqueado = ! $completo && ! in_array($video[0], $libres, true);
+
+                return [
+                    'id' => $video[0],
+                    'titulo' => $video[1],
+                    'dur' => $video[2],
+                    'bloqueado' => $bloqueado,
+                    'src' => $bloqueado ? null : route('video', $video[0]),
+                ];
+            }, $modulo['videos']),
         ], config('curso.modulos'));
 
         // Lo visto en cualquier dispositivo; el reproductor lo junta con lo que recuerda el navegador.
         $vistos = $request->user()->progresos()->whereNotNull('visto_at')->pluck('video');
 
-        return view('curso', ['modulos' => $modulos, 'vistos' => $vistos]);
+        return view('curso', ['modulos' => $modulos, 'vistos' => $vistos, 'completo' => $completo]);
     }
 
     /**
@@ -71,7 +76,7 @@ class CursoController extends Controller
     }
 
     /**
-     * Entrega un video del curso. La ruta pasa por el login y por el permiso «ver-curso».
+     * Entrega un video del curso. La ruta pasa por el login y por el permiso «ver-video».
      *
      * Solo se sirven los videos de config/curso.php: el número se busca en esa lista y la
      * ruta del archivo se arma desde ella, nunca desde lo que llega en la URL. Admite

@@ -45,6 +45,49 @@
 .clave input{flex:1 1 auto;min-width:0}
 .botones{display:flex;gap:10px;flex-wrap:wrap;padding-top:4px}
 
+/* Lista: el nombre lleva a la ficha y la columna de avance */
+.nombre{text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
+.nombre:hover{color:var(--lime);text-decoration-color:var(--lime)}
+.avance{display:flex;flex-direction:column;gap:6px;min-width:110px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.barra{display:block;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.barra>span{display:block;height:100%;border-radius:inherit;background:var(--lime)}
+.barra.mini{display:inline-block;width:44px;vertical-align:middle;margin-right:6px}
+
+/* Ficha de una persona */
+.ficha-quien{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ficha-quien .correo{margin:0}
+.resumen{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.dato{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.dato form{margin:0}
+.dato-titulo{margin:0;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.dato-valor{margin:0;font-size:26px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.dato-valor.apagado{color:var(--muted)}
+.dato-nota{margin:0;font-size:13px;color:var(--muted);line-height:1.4}
+.ultimo{margin:0;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:12px;padding:12px 16px;font-size:15px;line-height:1.5}
+.ultimo-titulo{display:block;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:2px}
+.bloque{display:flex;flex-direction:column;gap:12px}
+.bloque-titulo{margin:8px 0 0;font-size:20px;font-weight:800}
+.modulo{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.modulo-cab{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.modulo-cab h3{margin:0;font-size:15px;font-weight:700}
+.modulo-cuenta{font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.modulo-cuenta.completo{color:var(--lime);font-weight:600}
+.videos{list-style:none;margin:0;padding:0}
+.video{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid var(--line)}
+.video:last-child{border-bottom:0}
+.video-num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--line);color:var(--muted);font-variant-numeric:tabular-nums}
+.video.visto .video-num{background:var(--lime);color:#1B1B3A;font-size:14px}
+.video.empezado .video-num{background:none;border:2px solid var(--teal);color:var(--text)}
+.video-titulo{font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+.video-dur{color:var(--muted);font-size:13px;margin-left:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.video-estado{font-size:13px;color:var(--muted);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.video.visto .video-estado{color:var(--lime)}
+.video.empezado .video-estado{color:var(--text)}
+.cuenta{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px 0}
+.cuenta>div{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;padding:10px 20px}
+.cuenta dt{font-size:14px;color:var(--muted)}
+.cuenta dd{margin:0;font-size:15px;overflow-wrap:anywhere}
+
 /* Teléfono: cada persona pasa a ser una tarjeta */
 @media (max-width:720px){
   .tabla,.tabla tbody,.tabla tr,.tabla td{display:block}
@@ -57,6 +100,21 @@
   .acciones-fila{text-align:left}
   .acciones-fila>*{margin:0 6px 0 0}
   .caja{padding:22px 18px}
+  .avance{max-width:220px}
+  /* Ficha: los cuatro datos de dos en dos para no ocupar cuatro pantallas */
+  .resumen{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+  .dato{padding:14px 16px}
+  .dato-valor{font-size:22px}
+  /* Ficha: el estado de cada video baja debajo del título */
+  .video{grid-template-columns:32px minmax(0,1fr);row-gap:4px;padding:11px 16px}
+  .video-estado{grid-column:2;text-align:left;white-space:normal}
+  .modulo-cab{padding:14px 16px}
+  .cuenta>div{grid-template-columns:1fr;gap:2px;padding:10px 18px}
+}
+/* Pantallas táctiles: el interruptor y «← Personas» eran pequeños para el dedo. */
+@media (pointer:coarse){
+  .volver{display:inline-block;padding:10px 0}
+  .switch{min-height:40px}
 }
 @media (max-width:480px){
   .pagina{padding:24px 16px 56px}

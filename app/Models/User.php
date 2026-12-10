@@ -10,9 +10,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 #[Fillable(['name', 'email', 'password', 'tiene_acceso', 'es_admin'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'google_id'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -24,6 +25,28 @@ class User extends Authenticatable
     public function puedeVerCurso(): bool
     {
         return $this->es_admin || $this->tiene_acceso;
+    }
+
+    public function usaGoogle(): bool
+    {
+        return filled($this->google_id);
+    }
+
+    /**
+     * Saca a la persona de todos los dispositivos donde tenga la sesión abierta (menos del
+     * actual, si es ella misma quien cambia su contraseña) y anula su «recordarme».
+     */
+    public function cerrarSesiones(): void
+    {
+        $this->setRememberToken(Str::random(60));
+        $this->save();
+
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table', 'sessions'))
+                ->where('user_id', $this->getKey())
+                ->where('id', '!=', session()->getId())
+                ->delete();
+        }
     }
 
     /** @return HasMany<Progreso, $this> */

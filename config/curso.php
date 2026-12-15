@@ -14,6 +14,10 @@ return [
 
     'ruta' => env('CURSO_RUTA', base_path('curso')),
 
+    // Cómo se llama el curso y su portada en «Mis cursos».
+    'nombre' => 'Growth Partner Inmobiliario',
+    'portada' => 'assets/img/posters/poster-video-inicial.jpg',
+
     'modulos' => [
         ['dir' => 'Modulo 1 - Bienvenida', 'nombre' => 'Bienvenida', 'videos' => [
             ['01', 'Bienvenido, así funciona este curso', '0:44'],

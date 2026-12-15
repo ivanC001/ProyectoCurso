@@ -44,9 +44,15 @@ class RegistroTest extends TestCase
         // Ningún correo: ni enlace ni código que confirmar.
         Notification::assertNothingSent();
 
-        // Lo que ve: el curso con el primer video, el resto con candado y el aviso para pedir acceso.
-        $this->get('/curso')->assertOk()
+        // Lo primero que ve: «Completa tus datos», con el aviso de la cuenta creada. Puede saltarlo.
+        $this->get('/curso')->assertRedirect('/completa-tus-datos');
+        $this->get('/completa-tus-datos')->assertOk()
             ->assertSee('Listo, tu cuenta quedó creada.')
+            ->assertSee('Completa tus datos');
+        $this->post('/completa-tus-datos/saltar')->assertRedirect('/curso');
+
+        // Y luego el curso con el primer video, el resto con candado y el aviso para pedir acceso.
+        $this->get('/curso')->assertOk()
             ->assertSee('Solicita al administrador el acceso al curso completo');
     }
 
@@ -118,7 +124,7 @@ class RegistroTest extends TestCase
 
     public function test_con_acceso_entra_al_curso_sin_haber_confirmado_el_correo(): void
     {
-        $ana = User::factory()->unverified()->conAcceso()->create(['email' => 'ana@ejemplo.com']);
+        $ana = User::factory()->unverified()->conAcceso()->conDatos()->create(['email' => 'ana@ejemplo.com']);
 
         $this->post('/login', ['email' => 'ana@ejemplo.com', 'password' => 'password'])->assertRedirect('/curso');
         $this->get('/curso')->assertOk();

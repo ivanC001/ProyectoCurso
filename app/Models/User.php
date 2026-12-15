@@ -12,12 +12,42 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
-#[Fillable(['name', 'email', 'password', 'tiene_acceso', 'es_admin'])]
+#[Fillable(['name', 'email', 'password', 'tiene_acceso', 'es_admin',
+    'nombre_completo', 'tipo_documento', 'numero_documento', 'telefono', 'ciudad', 'pais'])]
 #[Hidden(['password', 'remember_token', 'google_id'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    /** Los tipos de documento que se piden en «Mi perfil». */
+    public const TIPOS_DOCUMENTO = [
+        'CC' => 'Cédula de ciudadanía',
+        'CE' => 'Cédula de extranjería',
+        'TI' => 'Tarjeta de identidad',
+        'PA' => 'Pasaporte',
+        'PPT' => 'Permiso por Protección Temporal',
+    ];
+
+    /** Sus datos están completos cuando tiene nombre completo y documento (los pide «Completa tus datos»). */
+    public function datosCompletos(): bool
+    {
+        return filled($this->nombre_completo) && filled($this->tipo_documento) && filled($this->numero_documento);
+    }
+
+    /** «Ana Pérez» → «AP», para el círculo del perfil cuando no hay foto. */
+    public function iniciales(): string
+    {
+        $palabras = preg_split('/\s+/u', trim((string) $this->name), -1, PREG_SPLIT_NO_EMPTY) ?: ['?'];
+
+        return mb_strtoupper(collect($palabras)->take(2)->map(fn ($p) => mb_substr($p, 0, 1))->implode(''));
+    }
+
+    /** El primer nombre, para el menú de arriba. */
+    public function primerNombre(): string
+    {
+        return (string) str(trim((string) $this->name))->before(' ');
+    }
 
     /**
      * Un administrador siempre ve el curso; el resto, solo si se le dio acceso.

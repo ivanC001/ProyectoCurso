@@ -4,7 +4,9 @@ use App\Http\Controllers\Admin\UsuarioController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClaveController;
 use App\Http\Controllers\CursoController;
+use App\Http\Controllers\DatosController;
 use App\Http\Controllers\GoogleController;
+use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\RegistroController;
 use Illuminate\Support\Facades\Route;
 
@@ -39,8 +41,19 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
 
+    // «Completa tus datos»: al iniciar sesión, mientras falten el nombre completo o el documento.
+    Route::get('/completa-tus-datos', [DatosController::class, 'pedir'])->name('datos');
+    Route::put('/completa-tus-datos', [DatosController::class, 'guardar'])->name('datos.guardar');
+    Route::post('/completa-tus-datos/saltar', [DatosController::class, 'saltar'])->name('datos.saltar');
+
+    // «Mi perfil»: sus datos personales y la contraseña.
+    Route::get('/perfil', [PerfilController::class, 'editar'])->name('perfil');
+    Route::put('/perfil', [PerfilController::class, 'actualizar'])->name('perfil.actualizar');
+    Route::put('/perfil/clave', [PerfilController::class, 'clave'])->middleware('throttle:6,1')->name('perfil.clave');
+
     // El reproductor y los videos. Sin acceso al curso solo se ve el de muestra; el resto sale
     // con candado (el permiso «ver-video» lo comprueba en cada video).
+    Route::get('/mis-cursos', [CursoController::class, 'lista'])->name('mis-cursos');
     Route::get('/curso', [CursoController::class, 'index'])->name('curso');
     Route::get('/video/{id}', [CursoController::class, 'video'])
         ->middleware('can:ver-video,id')

@@ -37,7 +37,45 @@ details summary::-webkit-details-marker{display:none}
 details summary::after{content:"+";float:right;font-weight:700}
 details[open] summary::after{content:"–"}
 .wa-float{position:fixed;right:18px;bottom:18px;z-index:50;width:58px;height:58px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+/* «Regístrate ahora»: una cápsula oscura translúcida (como la barra de arriba) con el icono en un
+   círculo amarillo; flota a la izquierda del de WhatsApp, centrada con él. Solo sin sesión. */
+.registro-float{position:fixed;right:88px;bottom:24px;z-index:50;display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 18px 0 7px;border-radius:999px;
+  background:rgba(27,27,58,.9);color:#F5F5F0;border:1px solid rgba(255,255,255,.14);
+  font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:700;font-size:15px;letter-spacing:.1px;text-decoration:none;white-space:nowrap;
+  box-shadow:0 10px 28px rgba(13,13,31,.35),0 2px 6px rgba(13,13,31,.2);
+  transition:opacity .25s ease,transform .25s ease,border-color .2s ease;animation:registro-entra .45s cubic-bezier(.2,.8,.2,1) .8s backwards}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .registro-float{background:rgba(27,27,58,.78);-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
+}
+.registro-icono{flex:0 0 auto;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#D4E157;color:#1B1B3A}
+.registro-float:hover{color:#FFFFFF;border-color:rgba(212,225,87,.65)}
+.registro-float:focus-visible{outline:2px solid #D4E157;outline-offset:3px}
+/* Se aparta mientras se ve el bloque de crear cuenta del precio (ahí ya están los botones) y
+   mientras la persona baja leyendo; vuelve en cuanto sube un poco. */
+.registro-float.oculta,.registro-float.escondida{opacity:0;transform:translateY(14px);pointer-events:none}
+@keyframes registro-entra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* Teléfono: los dos botones flotantes más compactos y despegados del borde de abajo. */
+@media (max-width:560px){
+  .wa-float{width:52px;height:52px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom))}
+  .wa-float svg{width:27px;height:27px}
+  .registro-float{right:76px;bottom:calc(18px + env(safe-area-inset-bottom));height:44px;gap:8px;padding:0 15px 0 6px;font-size:14px}
+  .registro-icono{width:30px;height:30px}
+  .registro-icono svg{width:16px;height:16px}
+}
+/* Que los dos botones flotantes no tapen el final del pie de página. */
+body:has(.registro-float) .pie-base{padding-bottom:96px}
 .price-card>div{flex-wrap:wrap}
+/* Debajo del precio: crear la cuenta (con Google o con los datos) o iniciar sesión */
+.price-card>.cuenta-venta{display:flex;flex-direction:column;flex-wrap:nowrap;gap:10px;margin-top:6px;padding-top:18px;border-top:1px solid #3D3D6B}
+.cuenta-titulo{margin:0;font-size:15px;font-weight:600;line-height:1.4;text-align:center;color:#F5F5F0}
+.btn-google,.btn-cuenta{display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:12px 18px;border-radius:14px;font-weight:700;font-size:16px;text-decoration:none;font-family:'Plus Jakarta Sans',Inter,sans-serif;text-align:center}
+.btn-google{background:#fff;color:#1F1F1F}
+.btn-google:hover{color:#1F1F1F;filter:brightness(.95)}
+.btn-cuenta{background:none;color:#F5F5F0;border:1px solid #4B4B7A}
+.btn-cuenta:hover{color:#D4E157;border-color:#D4E157}
+.cuenta-pie{margin:2px 0 0;font-size:14px;color:#A8A8C0;text-align:center}
+.cuenta-pie a{color:#D4E157;font-weight:600;display:inline-block;padding:10px 2px}
+.cuenta-pie a:hover{color:#E6F07A}
 
 /* Barra de arriba: se queda pegada al hacer scroll. Translúcida con desenfoque donde el navegador
    lo soporta; en cuanto la página baja gana una sombra (clase is-scrolled, la pone el script). */
@@ -111,6 +149,7 @@ details[open] summary::after{content:"–"}
 /* Quien pidió menos movimiento en su teléfono salta a cada sección sin desplazamiento animado. */
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
+  .registro-float{animation:none;transition:none}
 }
 </style>
 </head>
@@ -320,6 +359,21 @@ details[open] summary::after{content:"–"}
         <div style="display:flex;justify-content:space-between;gap:12px"><span>Para empezar</span><strong class="h" style="font-size:22px;color:#D4E157">$2.000.000</strong></div>
         <a class="btn js-wa" href="#" target="_blank" rel="noopener" style="margin-top:8px">Quiero ser Growth Partner →</a>
         <span style="font-size:13px;color:#A8A8C0;text-align:center">Te escribimos por WhatsApp para inscribirte</span>
+
+        {{-- Con la cuenta ya se ve la primera clase; el resto, cuando el administrador activa el acceso. --}}
+        <div class="cuenta-venta">
+          @auth
+            <p class="cuenta-titulo">Ya tienes tu cuenta</p>
+            <a class="btn-cuenta" href="{{ route('curso') }}">Ir al curso →</a>
+          @else
+            <p class="cuenta-titulo">Crea tu cuenta gratis y mira la primera clase del curso</p>
+            @if (\App\Http\Controllers\GoogleController::activo())
+              <a class="btn-google" href="{{ route('google') }}">@include('auth.partials.logo-google') Regístrate con Google</a>
+            @endif
+            <a class="btn-cuenta" href="{{ route('registro') }}">Regístrate con tus datos</a>
+            <p class="cuenta-pie">¿Ya tienes cuenta? <a href="{{ route('login') }}">Inicia sesión</a></p>
+          @endauth
+        </div>
       </div>
     </div>
   </div>
@@ -383,6 +437,12 @@ details[open] summary::after{content:"–"}
   </div>
 </footer>
 
+@guest
+  <a class="registro-float" href="{{ route('registro') }}">
+    <span class="registro-icono" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span>
+    Regístrate ahora
+  </a>
+@endguest
 <a class="wa-float js-wa" href="#" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
   <svg width="30" height="30" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg>
 </a>
@@ -417,6 +477,25 @@ var MENSAJE  = "Hola, vi el video de Growth Partner Inmobiliario y quiero más i
   window.addEventListener("resize", margenSaltos);
   window.addEventListener("load", margenSaltos);
   if (document.fonts) document.fonts.ready.then(margenSaltos);
+
+  // «Regístrate ahora» se aparta mientras se ve el bloque de crear cuenta del precio, y mientras
+  // la persona baja leyendo (para no tapar el contenido); al subir un poco, vuelve.
+  var registro = document.querySelector(".registro-float");
+  var bloqueCuenta = document.querySelector(".cuenta-venta");
+  if (registro && bloqueCuenta && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (vistos) {
+      registro.classList.toggle("oculta", vistos[0].isIntersecting);
+    }).observe(bloqueCuenta);
+  }
+  if (registro) {
+    var antes = window.scrollY;
+    window.addEventListener("scroll", function () {
+      var ahora = window.scrollY;
+      if (Math.abs(ahora - antes) < 12) return;
+      registro.classList.toggle("escondida", ahora > antes && ahora > 240);
+      antes = ahora;
+    }, { passive: true });
+  }
 
   var KEY = "gp_video_visto";
   var v = document.getElementById("v1");

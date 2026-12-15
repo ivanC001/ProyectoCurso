@@ -8,9 +8,9 @@ main{width:100%;max-width:1280px;margin:0 auto;padding:24px 20px 56px;display:gr
 .player{display:flex;flex-direction:column;gap:18px;min-width:0}
 .frame{position:relative;border-radius:18px;overflow:hidden;background:#000;border:1px solid var(--line)}
 video{display:block;width:100%;aspect-ratio:16/9;background:#000}
-.fail{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:#000;color:var(--muted);font-size:15px;line-height:1.5}
+.fail{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:#000;color:#A8A8C0;font-size:15px;line-height:1.5}
 .meta{display:flex;flex-direction:column;gap:8px}
-.kicker{font-size:12px;letter-spacing:2px;font-weight:700;color:var(--lime);text-transform:uppercase}
+.kicker{font-size:12px;letter-spacing:2px;font-weight:700;color:var(--acento);text-transform:uppercase}
 .player h1{margin:0;font-size:clamp(22px,2.6vw,32px);line-height:1.15;font-weight:800;letter-spacing:-.5px}
 .nav{display:flex;gap:10px;flex-wrap:wrap}
 
@@ -24,7 +24,7 @@ aside{background:var(--panel);border:1px solid var(--line);border-radius:18px;ov
 .mod h2{margin:0;padding:16px 18px 6px;font-size:12px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;font-weight:700}
 .item{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;padding:10px 18px;cursor:pointer}
 .item:hover{background:var(--panel2)}
-.item[aria-current="true"]{background:var(--panel2);box-shadow:inset 3px 0 0 var(--lime)}
+.item[aria-current="true"]{background:var(--panel2);box-shadow:inset 3px 0 0 var(--acento)}
 .num{flex:0 0 auto;min-width:38px;height:24px;border-radius:7px;background:var(--line);color:var(--muted);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .item.seen .num{background:var(--teal);color:#fff}
 .item[aria-current="true"] .num{background:var(--lime);color:#1B1B3A}
@@ -34,14 +34,15 @@ aside{background:var(--panel);border:1px solid var(--line);border-radius:18px;ov
 /* Sin acceso al curso: el aviso de arriba, los videos con candado y lo que sale en su lugar */
 .franja{grid-column:1/-1}
 .alerta{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;background:rgba(212,225,87,.08);border:1px solid rgba(212,225,87,.5);border-radius:16px;padding:16px 20px}
+.alerta.suave{background:var(--panel);border-color:var(--line2)}
 .alerta-texto{display:flex;gap:14px;align-items:flex-start;flex:1 1 340px;min-width:0}
-.alerta-texto svg{flex:0 0 auto;color:var(--lime);margin-top:1px}
+.alerta-texto svg{flex:0 0 auto;color:var(--acento);margin-top:1px}
 .alerta strong{display:block;font-size:16px;line-height:1.35}
 .alerta p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
-.bloqueo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;aspect-ratio:16/9;background:radial-gradient(circle at 50% 35%,#26264d,#0d0d1f 70%)}
-.bloqueo svg{color:var(--lime)}
+.bloqueo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;aspect-ratio:16/9;color:#F5F5F0;background:radial-gradient(circle at 50% 35%,#26264d,#0d0d1f 70%)}
+.bloqueo svg{color:#D4E157}
 .bloqueo strong{font-size:clamp(16px,2vw,20px);line-height:1.3}
-.bloqueo p{margin:0 0 4px;color:var(--muted);font-size:14px;line-height:1.5;max-width:420px}
+.bloqueo p{margin:0 0 4px;color:#A8A8C0;font-size:14px;line-height:1.5;max-width:420px}
 .item.locked .t{color:var(--muted)}
 .item.locked .num{background:none;border:1px solid var(--line2)}
 .item.locked[aria-current="true"] .num{background:var(--line2);color:var(--text);border-color:var(--line2)}
@@ -85,6 +86,20 @@ aside{background:var(--panel);border:1px solid var(--line);border-radius:18px;ov
       <a class="btn primary" href="{{ $whatsapp }}" target="_blank" rel="noopener">Solicitar acceso por WhatsApp</a>
     </div>
   @endunless
+
+  {{-- Con el curso abierto, se le recuerda llenar sus datos (nombre completo y documento) mientras falten. --}}
+  @if ($completo && ! auth()->user()->datosCompletos())
+    <div class="alerta suave">
+      <div class="alerta-texto">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2.5"/><path d="M14 10h4M14 14h4"/></svg>
+        <div>
+          <strong>Completa tus datos</strong>
+          <p>Escribe tu nombre completo y tu documento, y revisa que estén correctos.</p>
+        </div>
+      </div>
+      <a class="btn" href="{{ route('perfil') }}">Completar mis datos</a>
+    </div>
+  @endif
 
   <section class="player" aria-label="Reproductor">
     <div class="frame">

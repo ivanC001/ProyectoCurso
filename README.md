@@ -9,6 +9,9 @@ Curso en vídeo (voz de Horacio) y la página de venta que lo ofrece, sobre Lara
 | `/login` | Entrar (enlace «Inicia sesión» en la cabecera de la venta) | — |
 | `/registro` | Crear cuenta, con correo o con Google | Cualquiera |
 | `/recuperar` | «¿Olvidaste tu contraseña?» | — |
+| `/mis-cursos` | Los cursos de la cuenta con su avance (por ahora, uno) | Quien tiene cuenta |
+| `/perfil` | Mi perfil: datos personales y contraseña | Quien tiene cuenta |
+| `/completa-tus-datos` | Se abre al iniciar sesión mientras falten el nombre completo o el documento | Quien tiene cuenta |
 | `/admin` | El panel: quién tiene cuenta, quién ve el curso y cuánto lleva cada uno | Solo administradores |
 
 `/web`, donde estaba antes la página de venta, redirige a `/` para que no se rompan los enlaces ya
@@ -84,6 +87,24 @@ Hay dos formas:
 
 Después de entrar por primera vez, conviene cambiar la contraseña desde el panel (*Editar* en tu propia
 cuenta) por una larga, y borrar `ADMIN_PASSWORD` del `.env`.
+
+## Perfil y modo claro u oscuro
+
+- **Menú de arriba**: la foto de la persona (la de su cuenta de Google; si no tiene, sus iniciales)
+  abre un menú con *Mi perfil*, *Mis cursos* y *Salir*. Al lado, un botón cambia entre **modo claro y
+  oscuro**; se recuerda en cada navegador y, si nunca se eligió, sigue el del teléfono u ordenador.
+  La página de venta tiene su propio diseño y no cambia.
+- **Mi perfil** (`/perfil`): nombre, teléfono y los **datos personales**: nombre completo,
+  tipo y número de documento, ciudad y país. Son opcionales, pero mientras falten el nombre completo o
+  el documento, **cada vez que inicia sesión** (con contraseña, con Google, al registrarse o al volver
+  con «recordarme») se le abre «Completa tus datos» (`/completa-tus-datos`) antes de seguir. Puede
+  pulsar «Ahora no» y continuar; se le vuelve a pedir en el siguiente inicio de sesión, y mientras
+  tanto el curso le muestra un recordatorio. También se cambia (o se crea, si entra con Google)
+  la contraseña. El correo no se cambia desde aquí.
+- El administrador ve esos datos en la **ficha** de cada persona, en «Datos personales». A los alumnos no se les menciona ningún certificado: solo se les pide
+  completar sus datos y revisar que estén correctos.
+- Estos campos llegan con una migración nueva: en la VPS hay que correr `php artisan migrate --force`
+  (ya está en los pasos para actualizar).
 
 ## En el ordenador
 

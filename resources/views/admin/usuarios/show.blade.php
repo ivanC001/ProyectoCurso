@@ -16,7 +16,10 @@
   <div class="cabecera">
     <div class="ficha-quien">
       <a class="volver" href="{{ route('admin.usuarios.index') }}">← Personas</a>
-      <h1 class="h">{{ $usuario->name }}</h1>
+      <div class="ficha-nombre">
+        @include('partials.avatar', ['usuario' => $usuario, 'tamano' => 48])
+        <h1 class="h">{{ $usuario->name }}</h1>
+      </div>
       <div class="persona">
         <span class="correo">{{ $usuario->email }}</span>
         @if ($usuario->es_admin)<span class="etiqueta">Admin</span>@endif
@@ -147,6 +150,29 @@
         </dd>
       </div>
       <div><dt>Permisos</dt><dd>{{ $usuario->es_admin ? 'Administrador: entra a este panel' : 'Alumno' }}</dd></div>
+      <div><dt>Teléfono</dt><dd>{{ $usuario->telefono ?: '—' }}</dd></div>
+    </dl>
+  </section>
+
+  {{-- Lo que la persona llenó en «Mi perfil»: nombre completo, documento, ciudad. --}}
+  <section class="bloque" aria-labelledby="titulo-personales">
+    <h2 class="bloque-titulo h" id="titulo-personales">Datos personales</h2>
+    <dl class="cuenta">
+      @unless ($usuario->datosCompletos())
+        <div><dt>Estado</dt><dd><span class="etiqueta pendiente">Incompletos</span> Aún no ha llenado su nombre completo y su documento en «Mi perfil».</dd></div>
+      @endunless
+      <div><dt>Nombre completo</dt><dd>{{ $usuario->nombre_completo ?: '—' }}</dd></div>
+      <div>
+        <dt>Documento</dt>
+        <dd>
+          @if ($usuario->tipo_documento && $usuario->numero_documento)
+            {{ \App\Models\User::TIPOS_DOCUMENTO[$usuario->tipo_documento] ?? $usuario->tipo_documento }} {{ $usuario->numero_documento }}
+          @else
+            —
+          @endif
+        </dd>
+      </div>
+      <div><dt>Ciudad</dt><dd>{{ collect([$usuario->ciudad, $usuario->pais])->filter()->implode(', ') ?: '—' }}</dd></div>
     </dl>
   </section>
 </main>

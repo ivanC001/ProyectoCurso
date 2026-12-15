@@ -6,12 +6,12 @@
 .cabecera{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .pagina h1{margin:0;font-size:clamp(26px,3vw,34px);line-height:1.15;font-weight:800;letter-spacing:-.4px}
 .volver{font-size:14px;color:var(--muted);text-decoration:none}
-.volver:hover{color:var(--lime)}
+.volver:hover{color:var(--acento)}
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 .buscar{display:flex;gap:10px;flex-wrap:wrap}
 .buscar input{flex:1 1 260px;min-width:0;background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:11px 14px;font-size:16px}
-.buscar input:focus{border-color:var(--lime);outline:none}
+.buscar input:focus{border-color:var(--acento);outline:none}
 
 .vacio{background:var(--panel);border:1px dashed var(--line2);border-radius:16px;padding:32px 20px;text-align:center;color:var(--muted);line-height:1.5}
 
@@ -22,14 +22,14 @@
 .tabla form{margin:0}
 .persona{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .correo{font-size:14px;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
-.etiqueta{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;background:var(--line);color:var(--lime);border-radius:6px;padding:3px 7px}
+.etiqueta{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;background:var(--line);color:var(--acento);border-radius:6px;padding:3px 7px}
 .etiqueta.tu{color:var(--text)}
 .fecha{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .acciones-fila{text-align:right;white-space:nowrap}
 .acciones-fila>*{display:inline-flex;vertical-align:middle;margin-left:6px}
 
 .estado{font-size:14px;font-weight:600}
-.estado.si{color:var(--lime)}
+.estado.si{color:var(--acento)}
 .estado.no{color:var(--muted)}
 .switch{display:inline-flex;align-items:center;gap:10px;background:none;border:0;padding:4px 0;cursor:pointer;border-radius:8px}
 .pista{width:42px;height:24px;border-radius:99px;background:var(--line2);position:relative;flex:0 0 auto;transition:background .15s ease}
@@ -47,7 +47,7 @@
 
 /* Lista: el nombre lleva a la ficha y la columna de avance */
 .nombre{text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
-.nombre:hover{color:var(--lime);text-decoration-color:var(--lime)}
+.nombre:hover{color:var(--acento);text-decoration-color:var(--acento)}
 .avance{display:flex;flex-direction:column;gap:6px;min-width:110px;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
 .barra{display:block;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
 .barra>span{display:block;height:100%;border-radius:inherit;background:var(--lime)}
@@ -56,6 +56,9 @@
 /* Ficha de una persona */
 .ficha-quien{display:flex;flex-direction:column;gap:6px;min-width:0}
 .ficha-quien .correo{margin:0}
+.ficha-nombre{display:flex;align-items:center;gap:14px;min-width:0}
+.ficha-nombre h1{min-width:0;overflow-wrap:anywhere}
+.etiqueta.pendiente{background:rgba(255,138,128,.14);color:var(--rojo);margin-right:6px}
 .resumen{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
 .dato{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .dato form{margin:0}
@@ -71,7 +74,7 @@
 .modulo-cab{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
 .modulo-cab h3{margin:0;font-size:15px;font-weight:700}
 .modulo-cuenta{font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
-.modulo-cuenta.completo{color:var(--lime);font-weight:600}
+.modulo-cuenta.completo{color:var(--acento);font-weight:600}
 .videos{list-style:none;margin:0;padding:0}
 .video{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 18px;border-bottom:1px solid var(--line)}
 .video:last-child{border-bottom:0}
@@ -81,7 +84,7 @@
 .video-titulo{font-size:15px;line-height:1.35;overflow-wrap:anywhere}
 .video-dur{color:var(--muted);font-size:13px;margin-left:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .video-estado{font-size:13px;color:var(--muted);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.video.visto .video-estado{color:var(--lime)}
+.video.visto .video-estado{color:var(--acento)}
 .video.empezado .video-estado{color:var(--text)}
 .cuenta{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px 0}
 .cuenta>div{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;padding:10px 20px}

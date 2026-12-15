@@ -44,6 +44,31 @@ class AccesoCursoTest extends TestCase
             ->assertDontSee('>Inicia sesión</a>', false);
     }
 
+    public function test_debajo_del_precio_se_puede_crear_la_cuenta_o_iniciar_sesion(): void
+    {
+        config(['services.google.client_id' => null, 'services.google.client_secret' => null]);
+
+        $this->get('/')->assertOk()
+            ->assertSee('Crea tu cuenta gratis y mira la primera clase del curso')
+            ->assertSee('href="'.route('registro').'">Regístrate con tus datos</a>', false)
+            ->assertSee('¿Ya tienes cuenta? <a href="'.route('login').'">Inicia sesión</a>', false)
+            ->assertDontSee('Regístrate con Google');
+
+        // Con las credenciales de Google en el .env aparece también su botón.
+        config(['services.google.client_id' => 'id-de-prueba', 'services.google.client_secret' => 'secreto-de-prueba']);
+        $this->get('/')->assertSee('Regístrate con Google')->assertSee('href="'.route('google').'"', false);
+
+        // Y la etiqueta flotante «Regístrate ahora», que lleva al registro.
+        $this->get('/')->assertSee('class="registro-float" href="'.route('registro').'"', false)
+            ->assertSee('Regístrate ahora');
+
+        // Con la sesión iniciada, en su lugar, el botón para ir al curso, y sin etiqueta flotante.
+        $this->actingAs(User::factory()->create())->get('/')
+            ->assertSee('Ya tienes tu cuenta')
+            ->assertDontSee('Crea tu cuenta gratis')
+            ->assertDontSee('class="registro-float"', false);
+    }
+
     public function test_la_direccion_antigua_de_la_venta_lleva_a_la_portada(): void
     {
         $this->get('/web')->assertStatus(301)->assertRedirect('/');

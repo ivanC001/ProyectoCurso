@@ -44,6 +44,38 @@ class CursoController extends Controller
     }
 
     /**
+     * «Mis cursos»: los cursos de la cuenta, con su avance. Por ahora hay uno solo.
+     */
+    public function lista(Request $request): View
+    {
+        $usuario = $request->user();
+        $videos = Curso::videos();
+        $progresos = $usuario->progresos()->whereIn('video', array_keys($videos))->get();
+
+        // Dónde seguir: el siguiente al último que terminó, o el mismo si lo dejó a medias.
+        $ultimo = $progresos->sortByDesc('updated_at')->first();
+        $seguir = null;
+        if ($ultimo) {
+            $ids = array_keys($videos);
+            $posicion = array_search($ultimo->video, $ids, true);
+            $seguir = $ultimo->visto_at && isset($ids[$posicion + 1]) ? $ids[$posicion + 1] : $ultimo->video;
+        }
+
+        return view('mis-cursos', [
+            'curso' => [
+                'nombre' => config('curso.nombre'),
+                'portada' => asset(config('curso.portada')),
+                'total' => count($videos),
+                'modulos' => count(config('curso.modulos')),
+                'minutos' => (int) ceil(array_sum(array_column($videos, 'segundos')) / 60),
+                'vistos' => $progresos->whereNotNull('visto_at')->count(),
+                'completo' => $usuario->puedeVerCurso(),
+                'seguir' => $seguir ? $videos[$seguir] : null,
+            ],
+        ]);
+    }
+
+    /**
      * El reproductor avisa hasta qué segundo va llegando en un video y si ya lo terminó.
      * Es lo que el administrador ve como avance en el panel.
      */

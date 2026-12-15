@@ -81,6 +81,12 @@ class GoogleController extends Controller
 
         $usuario->google_id ??= $google->getId();
         $usuario->email_verified_at ??= now();
+        // La foto de su cuenta de Google, para el menú de arriba. Se renueva en cada entrada
+        // porque Google cambia la dirección cuando la persona cambia de foto.
+        $foto = (string) $google->getAvatar();
+        if (str_starts_with($foto, 'https://')) {
+            $usuario->avatar = $foto;
+        }
         $usuario->save();
 
         Auth::login($usuario, remember: true);

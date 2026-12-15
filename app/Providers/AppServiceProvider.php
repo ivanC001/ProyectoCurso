@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Controllers\DatosController;
 use App\Models\User;
 use App\Support\Curso;
 use Illuminate\Auth\Events\Login;
@@ -34,9 +35,14 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('administrar', fn (User $user) => $user->es_admin);
 
         // Login salta al entrar con contraseña y también al volver con la cookie de «recordarme».
+        // Si le faltan sus datos, se marca la sesión para pedírselos (App\Http\Middleware\PedirDatos).
         Event::listen(function (Login $evento) {
             if ($evento->user instanceof User) {
                 $evento->user->registrarLogin();
+
+                if (! $evento->user->datosCompletos() && app()->bound('session.store')) {
+                    session()->put(DatosController::MARCA, true);
+                }
             }
         });
 

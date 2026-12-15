@@ -44,6 +44,18 @@ class UserFactory extends Factory
     }
 
     /**
+     * Con sus datos personales completos (no se le pide «Completa tus datos» al entrar).
+     */
+    public function conDatos(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'nombre_completo' => $attributes['name'] ?? 'Ana Pérez',
+            'tipo_documento' => 'CC',
+            'numero_documento' => (string) fake()->unique()->numberBetween(10000000, 1999999999),
+        ]);
+    }
+
+    /**
      * Un administrador: entra al panel y ve el curso.
      */
     public function admin(): static

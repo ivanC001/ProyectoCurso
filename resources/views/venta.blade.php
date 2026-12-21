@@ -114,7 +114,7 @@ body:has(.registro-float) .pie-base{padding-bottom:96px}
 }
 
 /* Teléfono: por debajo de ~414 px el rótulo «Growth Partner» se montaba sobre «Escríbenos»
-   y «$2.000.000» se salía de la tarjeta del precio. */
+   y las cifras grandes se salían de la tarjeta del precio. */
 @media (max-width:440px){
   .nav-in{padding-top:12px;padding-bottom:12px}
   .brand{flex-direction:column!important;align-items:flex-start!important;gap:4px!important}
@@ -176,12 +176,14 @@ body:has(.registro-float) .pie-base{padding-bottom:96px}
     <h1 class="h" style="margin:0;font-size:clamp(34px,5vw,60px);line-height:1.06;font-weight:800;letter-spacing:-1.5px">¿Te gustaría ganar de <span style="color:#D4E157">4 hasta 40 millones</span> de pesos al mes?</h1>
     <p style="margin:0;font-size:18px;color:#C9C9D6">≈ US$1.200 a US$12.000 al mes · vendiendo terrenos sin ser dueño de ninguno</p>
 
-    <div style="width:100%;border-radius:22px;overflow:hidden;background:#2E2E55;border:1px solid #3D3D6B">
+    {{-- El video principal es vertical (9:16): va centrado y con un ancho máximo para que quepa
+         entero en la pantalla, también en el ordenador. --}}
+    <div style="width:100%;max-width:400px;border-radius:22px;overflow:hidden;background:#2E2E55;border:1px solid #3D3D6B">
       <div style="position:relative">
-        <video id="v1" src="{{ asset('assets/video/video-inicial.mp4') }}" poster="{{ asset('assets/img/posters/poster-video-inicial.jpg') }}" controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" disablepictureinpicture style="width:100%;aspect-ratio:16/9;display:block;background:#000"></video>
+        <video id="v1" src="{{ asset('assets/video/video-principal.mp4') }}" poster="{{ asset('assets/img/posters/poster-video-principal.jpg') }}" controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" disablepictureinpicture style="width:100%;aspect-ratio:9/16;object-fit:cover;display:block;background:#000"></video>
         {{-- Etiqueta flotante sobre el video, por encima de los controles. pointer-events:none deja
              pasar los clics al video (play, pausa, volumen). --}}
-        <img src="{{ asset('assets/img/avisos/aviso-whatsapp.webp') }}" alt="Nunca te pediremos dinero por WhatsApp. No caigas en estafas." width="1520" height="208" style="position:absolute;left:3%;bottom:max(14%,66px);width:clamp(190px,44%,440px);height:auto;display:block;pointer-events:none">
+        <img src="{{ asset('assets/img/avisos/aviso-whatsapp.webp') }}" alt="Nunca te pediremos dinero por WhatsApp. No caigas en estafas." width="1520" height="208" style="position:absolute;left:4%;bottom:max(12%,66px);width:min(92%,340px);height:auto;display:block;pointer-events:none">
       </div>
       <div style="height:6px;background:#1B1B3A"><div id="bar" style="height:6px;background:#D4E157;width:0%"></div></div>
     </div>
@@ -216,6 +218,10 @@ body:has(.registro-float) .pie-base{padding-bottom:96px}
       <span class="kicker" style="color:#1F7A78">NIVEL 2 · LO QUE VAS A VENDER</span>
       <h2 class="h" style="margin:0;font-size:clamp(30px,3.6vw,44px);line-height:1.1;font-weight:800">Terrenos económicos en Flandes, Tolima. Por eso se venden rápido.</h2>
       <p class="muted" style="margin:0;font-size:18px;line-height:1.6">Lotes desde 9 hasta 24 millones, con energía, acometida de agua, vías, portería y zonas sociales. El cliente separa con 500 mil pesos y financia a 12 o 15 meses.</p>
+    </div>
+    {{-- El video de Nicolás (antes el del nivel 1). preload="none": no se descarga hasta que le dan play. --}}
+    <div style="width:100%;max-width:960px;border-radius:22px;overflow:hidden;background:#000;border:1px solid #DCDCD4;box-shadow:0 12px 32px rgba(27,27,58,.12)">
+      <video src="{{ asset('assets/video/video-inicial.mp4') }}" poster="{{ asset('assets/img/posters/poster-video-inicial.jpg') }}" controls playsinline preload="none" controlslist="nodownload" style="width:100%;aspect-ratio:16/9;display:block;background:#000"></video>
     </div>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))">
       <div class="card" style="overflow:hidden">
@@ -347,16 +353,15 @@ body:has(.registro-float) .pie-base{padding-bottom:96px}
     <div class="dark price-box" style="border-radius:28px;padding:clamp(32px,5vw,64px);display:flex;flex-wrap:wrap;gap:48px;align-items:center">
       <div style="flex:1 1 420px;min-width:0;display:flex;flex-direction:column;gap:16px">
         <span class="kicker" style="color:#D4E157">INVERSIÓN</span>
-        <div class="h" style="font-size:clamp(44px,6vw,72px);font-weight:800;line-height:1">$3.000.000 <span style="font-size:22px;font-weight:600">COP</span></div>
-        <p style="margin:0;color:#C9C9D6">≈ US$900</p>
-        <p style="margin:0;font-size:18px;line-height:1.6;color:#E4E4EC">No tienes que pagarlo todo hoy. Empiezas con 1 millón para el curso y 1 millón para tus anuncios. Los otros 2 millones los pagas cuando ya estés vendiendo.</p>
+        <div class="h" style="font-size:clamp(52px,7vw,84px);font-weight:800;line-height:1;color:#D4E157">Gratis</div>
+        <p style="margin:0;color:#C9C9D6">$0 COP · sin costo de inscripción</p>
+        <p style="margin:0;font-size:18px;line-height:1.6;color:#E4E4EC">El curso es totalmente gratis. No tienes que pagar nada para empezar: te registras, te capacitas y empiezas a vender.</p>
         <p style="margin:0;font-size:14px;color:#A8A8C0">No es multinivel: es un gana-gana. Si tú vendes, nosotros ganamos y te pagamos muy bien.</p>
       </div>
       <div class="price-card" style="flex:1 1 340px;min-width:0;background:#2E2E55;border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:14px">
-        <div style="display:flex;justify-content:space-between;gap:12px"><span style="color:#C9C9D6">Entrada del curso</span><strong>$1.000.000</strong></div>
-        <div style="display:flex;justify-content:space-between;gap:12px"><span style="color:#C9C9D6">Anuncios (50% Facebook · 50% TikTok)</span><strong>$1.000.000</strong></div>
+        <div style="display:flex;justify-content:space-between;gap:12px"><span style="color:#C9C9D6">Inscripción al curso</span><strong>Gratis</strong></div>
         <div style="height:1px;background:#3D3D6B"></div>
-        <div style="display:flex;justify-content:space-between;gap:12px"><span>Para empezar</span><strong class="h" style="font-size:22px;color:#D4E157">$2.000.000</strong></div>
+        <div style="display:flex;justify-content:space-between;gap:12px"><span>Para empezar</span><strong class="h" style="font-size:22px;color:#D4E157">$0</strong></div>
         <a class="btn js-wa" href="#" target="_blank" rel="noopener" style="margin-top:8px">Quiero ser Growth Partner →</a>
         <span style="font-size:13px;color:#A8A8C0;text-align:center">Te escribimos por WhatsApp para inscribirte</span>
 

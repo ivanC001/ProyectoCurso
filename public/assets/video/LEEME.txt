@@ -1,7 +1,11 @@
-Los dos videos de la pagina de venta. La pagina los busca con estos nombres exactos:
-  video-inicial.mp4  -> el video de venta de Nicolas (3:55, horizontal 16:9).
-                        Llego como video-venta-nicolas.mp4.
-  quinti.mp4         -> Quinti en la sala de ventas (0:11, vertical 9:16).
-                        Llego como quinti-sala-de-ventas.mp4.
+Los videos de la pagina de venta. La pagina los busca con estos nombres exactos:
+  video-principal.mp4 -> el video del nivel 1, el que hay que ver para desbloquear el resto
+                         (0:58, vertical 9:16). Llego como IMG_5763.MOV (iPhone, HEVC) y se
+                         convirtio a H.264 para que se vea en cualquier navegador.
+  video-inicial.mp4   -> el video de venta de Nicolas (3:55, horizontal 16:9), ahora en el
+                         nivel 2. Llego como video-venta-nicolas.mp4.
+  quinti.mp4          -> Quinti en la sala de ventas (0:11, vertical 9:16).
+                         Llego como quinti-sala-de-ventas.mp4.
 Para cambiar uno, reemplaza el archivo con el mismo nombre. Mejor en H.264 + AAC:
-es lo que se reproduce en cualquier navegador y telefono.
+es lo que se reproduce en cualquier navegador y telefono (los .MOV del iPhone vienen en
+HEVC, que Chrome y Firefox no siempre reproducen).

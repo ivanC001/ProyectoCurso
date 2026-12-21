@@ -44,6 +44,23 @@ class AccesoCursoTest extends TestCase
             ->assertDontSee('>Inicia sesión</a>', false);
     }
 
+    public function test_la_venta_tiene_el_video_nuevo_primero_y_el_curso_es_gratis(): void
+    {
+        $html = $this->get('/')->assertOk()->getContent();
+
+        // El nivel 1 (el que desbloquea el resto) es el video nuevo, vertical.
+        $this->assertMatchesRegularExpression('/<video id="v1" src="[^"]*video-principal\.mp4"/', $html);
+        // El de Nicolás pasó al nivel 2.
+        $nivel2 = substr($html, strpos($html, 'id="nivel2"'), 4000);
+        $this->assertStringContainsString('video-inicial.mp4', $nivel2);
+
+        // Ya no hay precio: es gratis.
+        $this->assertStringContainsString('El curso es totalmente gratis', $html);
+        foreach (['$3.000.000', '$2.000.000', 'US$900'] as $precio) {
+            $this->assertStringNotContainsString($precio, $html);
+        }
+    }
+
     public function test_debajo_del_precio_se_puede_crear_la_cuenta_o_iniciar_sesion(): void
     {
         config(['services.google.client_id' => null, 'services.google.client_secret' => null]);

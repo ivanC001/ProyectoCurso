@@ -65,6 +65,14 @@ details[open] summary::after{content:"–"}
 /* Que los dos botones flotantes no tapen el final del pie de página. */
 body:has(.registro-float) .pie-base{padding-bottom:96px}
 .price-card>div{flex-wrap:wrap}
+/* Nivel 1: el video vertical centrado sobre un fondo negro a todo el ancho del bloque, con un
+   leve halo en el centro. El alto se ajusta a la pantalla para que el video se vea entero. */
+.escenario-negro{display:flex;justify-content:center;height:min(78vh,720px);background:radial-gradient(ellipse 60% 75% at 50% 45%,#1e1e3a 0%,#0b0b16 55%,#000 100%)}
+.escenario-video{height:100%;aspect-ratio:9/16}
+@media (max-width:640px){
+  .escenario-negro{height:auto}
+  .escenario-video{width:100%;height:auto}
+}
 /* Debajo del precio: crear la cuenta (con Google o con los datos) o iniciar sesión */
 .price-card>.cuenta-venta{display:flex;flex-direction:column;flex-wrap:nowrap;gap:10px;margin-top:6px;padding-top:18px;border-top:1px solid #3D3D6B}
 .cuenta-titulo{margin:0;font-size:15px;font-weight:600;line-height:1.4;text-align:center;color:#F5F5F0}
@@ -176,14 +184,17 @@ body:has(.registro-float) .pie-base{padding-bottom:96px}
     <h1 class="h" style="margin:0;font-size:clamp(34px,5vw,60px);line-height:1.06;font-weight:800;letter-spacing:-1.5px">¿Te gustaría ganar de <span style="color:#D4E157">4 hasta 40 millones</span> de pesos al mes?</h1>
     <p style="margin:0;font-size:18px;color:#C9C9D6">≈ US$1.200 a US$12.000 al mes · vendiendo terrenos sin ser dueño de ninguno</p>
 
-    {{-- El video principal es vertical (9:16): va centrado y con un ancho máximo para que quepa
-         entero en la pantalla, también en el ordenador. --}}
-    <div style="width:100%;max-width:400px;border-radius:22px;overflow:hidden;background:#2E2E55;border:1px solid #3D3D6B">
-      <div style="position:relative">
-        <video id="v1" src="{{ asset('assets/video/video-principal.mp4') }}" poster="{{ asset('assets/img/posters/poster-video-principal.jpg') }}" controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" disablepictureinpicture style="width:100%;aspect-ratio:9/16;object-fit:cover;display:block;background:#000"></video>
+    {{-- El video principal es vertical (9:16). En el ordenador va centrado sobre un fondo negro a
+         todo el ancho (.escenario-negro), para que no quede un hueco vacío a los lados; en el
+         teléfono ocupa todo el ancho y el fondo no se ve. --}}
+    <div style="width:100%;border-radius:22px;overflow:hidden;background:#2E2E55;border:1px solid #3D3D6B">
+      <div class="escenario-negro">
+      <div class="escenario-video" style="position:relative">
+        <video id="v1" src="{{ asset('assets/video/video-principal.mp4') }}" poster="{{ asset('assets/img/posters/poster-video-principal.jpg') }}" controls playsinline preload="metadata" controlslist="nodownload noplaybackrate" disablepictureinpicture style="width:100%;height:100%;object-fit:cover;display:block;background:#000"></video>
         {{-- Etiqueta flotante sobre el video, por encima de los controles. pointer-events:none deja
              pasar los clics al video (play, pausa, volumen). --}}
         <img src="{{ asset('assets/img/avisos/aviso-whatsapp.webp') }}" alt="Nunca te pediremos dinero por WhatsApp. No caigas en estafas." width="1520" height="208" style="position:absolute;left:4%;bottom:max(12%,66px);width:min(92%,340px);height:auto;display:block;pointer-events:none">
+      </div>
       </div>
       <div style="height:6px;background:#1B1B3A"><div id="bar" style="height:6px;background:#D4E157;width:0%"></div></div>
     </div>
@@ -219,8 +230,9 @@ body:has(.registro-float) .pie-base{padding-bottom:96px}
       <h2 class="h" style="margin:0;font-size:clamp(30px,3.6vw,44px);line-height:1.1;font-weight:800">Terrenos económicos en Flandes, Tolima. Por eso se venden rápido.</h2>
       <p class="muted" style="margin:0;font-size:18px;line-height:1.6">Lotes desde 9 hasta 24 millones, con energía, acometida de agua, vías, portería y zonas sociales. El cliente separa con 500 mil pesos y financia a 12 o 15 meses.</p>
     </div>
-    {{-- El video de Nicolás (antes el del nivel 1). preload="none": no se descarga hasta que le dan play. --}}
-    <div style="width:100%;max-width:960px;border-radius:22px;overflow:hidden;background:#000;border:1px solid #DCDCD4;box-shadow:0 12px 32px rgba(27,27,58,.12)">
+    {{-- El video de Nicolás (antes el del nivel 1). Ocupa el mismo ancho que las tarjetas de abajo
+         para que los bordes queden alineados. preload="none": no se descarga hasta que le dan play. --}}
+    <div style="width:100%;border-radius:20px;overflow:hidden;background:#000;border:1px solid #DCDCD4;box-shadow:0 12px 32px rgba(27,27,58,.12)">
       <video src="{{ asset('assets/video/video-inicial.mp4') }}" poster="{{ asset('assets/img/posters/poster-video-inicial.jpg') }}" controls playsinline preload="none" controlslist="nodownload" style="width:100%;aspect-ratio:16/9;display:block;background:#000"></video>
     </div>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))">

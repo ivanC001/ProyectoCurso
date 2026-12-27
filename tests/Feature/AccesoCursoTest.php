@@ -21,6 +21,8 @@ class AccesoCursoTest extends TestCase
         $this->carpeta = sys_get_temp_dir().DIRECTORY_SEPARATOR.'curso-test-'.uniqid();
         File::ensureDirectoryExists($this->carpeta.'/Modulo 1 - Bienvenida');
         File::put($this->carpeta.'/Modulo 1 - Bienvenida/Video 01 - Bienvenido, así funciona este curso.mp4', str_repeat('x', 1000));
+        // Y el de presentación del curso, que es el de muestra (curso.libres).
+        File::put($this->carpeta.'/Modulo 1 - Bienvenida/Video M1 - Bienvenido a Growth Partner Inmobiliario.mp4', str_repeat('x', 1000));
         config(['curso.ruta' => $this->carpeta]);
     }
 
@@ -148,17 +150,20 @@ class AccesoCursoTest extends TestCase
             ->assertSee('Solicita al administrador el acceso al curso completo')
             ->assertSee('Este video es parte del curso completo');
 
-        // En la lista van los 26, pero solo el primero trae la dirección del video.
+        // En la lista van todos (33), pero solo el primero, la presentación del curso, trae la dirección del video.
         $videos = collect($respuesta->viewData('modulos'))->pluck('videos')->flatten(1);
-        $this->assertCount(26, $videos);
-        $this->assertSame(['01'], $videos->where('bloqueado', false)->pluck('id')->all());
+        $this->assertCount(33, $videos);
+        $this->assertSame('M1', $videos->first()['id']);
+        $this->assertSame(['M1'], $videos->where('bloqueado', false)->pluck('id')->all());
         $this->assertNull($videos->firstWhere('id', '02')['src']);
 
-        $this->get('/video/01')->assertOk();
-        $this->post('/progreso/01', ['segundos' => 10])->assertNoContent();
+        $this->get('/video/M1')->assertOk();
+        $this->post('/progreso/M1', ['segundos' => 10])->assertNoContent();
 
         // El resto no se entrega aunque se pida a mano.
+        $this->get('/video/01')->assertForbidden();
         $this->get('/video/02')->assertForbidden();
+        $this->get('/video/M2')->assertForbidden();
         $this->get('/video/22')->assertForbidden();
         $this->post('/progreso/02', ['segundos' => 10])->assertForbidden();
     }
@@ -229,7 +234,7 @@ class AccesoCursoTest extends TestCase
 
         // Se queda solo con el de muestra.
         $this->actingAs($usuario->fresh())->get('/video/02')->assertForbidden();
-        $this->get('/video/01')->assertOk();
+        $this->get('/video/M1')->assertOk();
     }
 
     public function test_el_administrador_siempre_ve_el_curso(): void

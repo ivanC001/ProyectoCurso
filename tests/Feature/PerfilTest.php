@@ -172,7 +172,7 @@ class PerfilTest extends TestCase
             ->assertSee('Mis cursos')
             ->assertSee('Growth Partner Inmobiliario')
             ->assertSee('Acceso completo')
-            ->assertSee('1 de 26 videos vistos')
+            ->assertSee('1 de 33 videos vistos')
             // Terminó el 01: sigue en el 02
             ->assertSee('Video 02 · Qué necesitas para tomar este curso')
             ->assertSee('href="'.route('curso').'#video-02"', false)

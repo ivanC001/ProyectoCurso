@@ -8,6 +8,9 @@ main{width:100%;max-width:1280px;margin:0 auto;padding:24px 20px 56px;display:gr
 .player{display:flex;flex-direction:column;gap:18px;min-width:0}
 .frame{position:relative;border-radius:18px;overflow:hidden;background:#000;border:1px solid var(--line)}
 video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+/* Videos verticales (las presentaciones de cada módulo): el marco se vuelve alto, centrado sobre
+   negro, en vez de dejar el video pequeño en medio de una franja horizontal. */
+.frame.vertical video{width:auto;max-width:100%;height:min(78vh,78dvh,720px);aspect-ratio:9/16;margin:0 auto}
 .fail{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:#000;color:#A8A8C0;font-size:15px;line-height:1.5}
 .meta{display:flex;flex-direction:column;gap:8px}
 .kicker{font-size:12px;letter-spacing:2px;font-weight:700;color:var(--acento);text-transform:uppercase}
@@ -157,6 +160,7 @@ var CANDADO = @json(sprintf($candado, 13));
 
   var video = document.getElementById("video");
   var fail = document.getElementById("fail");
+  var marco = video.parentNode;  // .frame
   var bloqueo = document.getElementById("bloqueo");
   var list = document.getElementById("list");
   var prev = document.getElementById("prev");
@@ -267,6 +271,7 @@ var CANDADO = @json(sprintf($candado, 13));
       avisar(actual);  // hasta dónde llegó en el que deja
       actual = i;
       fail.hidden = true;
+      marco.classList.remove("vertical");  // se vuelve a poner si el nuevo video es vertical
       if (v.bloqueado) {
         // En su lugar, el recuadro con el candado y el botón para pedir el acceso.
         video.pause();
@@ -327,6 +332,10 @@ var CANDADO = @json(sprintf($candado, 13));
     if (actual < LISTA.length - 1) elegir(actual + 1, true);
   });
   video.addEventListener("error", function () { if (!LISTA[actual].bloqueado) fail.hidden = false; });
+  // En cuanto se sabe el tamaño del video, el marco se adapta si es vertical.
+  video.addEventListener("loadedmetadata", function () {
+    marco.classList.toggle("vertical", video.videoHeight > video.videoWidth);
+  });
   window.addEventListener("hashchange", function () {
     var i = indicePorId(location.hash.replace("#video-", ""));
     if (i >= 0) elegir(i, false);

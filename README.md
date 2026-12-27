@@ -31,7 +31,7 @@ cuando la persona se inscribe.
   correo, se vincula a ella. Como el registro con contraseña no comprueba que el correo sea de quien lo
   escribe (y Google sí), al vincularla se le quita esa contraseña: así, quien registró un correo ajeno
   pierde la entrada. Las cuentas creadas por el administrador conservan la suya.
-- Sin acceso, la persona entra al reproductor y puede ver **el primer video**. Los demás salen en la
+- Sin acceso, la persona entra al reproductor y puede ver **el primer video** (la presentación del curso, `M1`). Los demás salen en la
   lista con candado, y arriba un aviso: «Solicita al administrador el acceso al curso completo», con un
   botón de WhatsApp que ya lleva su correo en el mensaje. Qué videos se ven sin acceso se cambia en
   `config/curso.php` → `libres`.
@@ -272,7 +272,7 @@ ProyectoCurso/
 │   ├── Models/User.php                  tiene_acceso, es_admin
 │   └── Providers/AppServiceProvider.php Los permisos «ver-video» y «administrar»
 ├── config/curso.php                     La lista de módulos y vídeos
-├── curso/                               Los 26 vídeos, por módulo (fuera de public/)
+├── curso/                               Los 33 vídeos, por módulo (fuera de public/)
 │   └── Versiones anteriores/            4 vídeos sustituidos (no se sirven)
 ├── database/                            La tabla de usuarios y database.sqlite (no está en git)
 ├── lang/es/                             Los mensajes en español

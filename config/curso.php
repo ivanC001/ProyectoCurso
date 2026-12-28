@@ -65,7 +65,6 @@ return [
         ]],
         ['dir' => 'Modulo 7 - Comisiones', 'nombre' => 'Comisiones', 'videos' => [
             ['M7', 'Presentación del módulo', '1:29'],
-            ['22', 'Cuándo y cómo te pagan', '0:35'],
         ]],
     ],
 

@@ -272,7 +272,7 @@ ProyectoCurso/
 │   ├── Models/User.php                  tiene_acceso, es_admin
 │   └── Providers/AppServiceProvider.php Los permisos «ver-video» y «administrar»
 ├── config/curso.php                     La lista de módulos y vídeos
-├── curso/                               Los 33 vídeos, por módulo (fuera de public/)
+├── curso/                               Los 32 vídeos, por módulo (fuera de public/)
 │   └── Versiones anteriores/            4 vídeos sustituidos (no se sirven)
 ├── database/                            La tabla de usuarios y database.sqlite (no está en git)
 ├── lang/es/                             Los mensajes en español

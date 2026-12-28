@@ -150,9 +150,9 @@ class AccesoCursoTest extends TestCase
             ->assertSee('Solicita al administrador el acceso al curso completo')
             ->assertSee('Este video es parte del curso completo');
 
-        // En la lista van todos (33), pero solo el primero, la presentación del curso, trae la dirección del video.
+        // En la lista van todos (32), pero solo el primero, la presentación del curso, trae la dirección del video.
         $videos = collect($respuesta->viewData('modulos'))->pluck('videos')->flatten(1);
-        $this->assertCount(33, $videos);
+        $this->assertCount(32, $videos);
         $this->assertSame('M1', $videos->first()['id']);
         $this->assertSame(['M1'], $videos->where('bloqueado', false)->pluck('id')->all());
         $this->assertNull($videos->firstWhere('id', '02')['src']);
@@ -164,7 +164,7 @@ class AccesoCursoTest extends TestCase
         $this->get('/video/01')->assertForbidden();
         $this->get('/video/02')->assertForbidden();
         $this->get('/video/M2')->assertForbidden();
-        $this->get('/video/22')->assertForbidden();
+        $this->get('/video/21')->assertForbidden();
         $this->post('/progreso/02', ['segundos' => 10])->assertForbidden();
     }
 
